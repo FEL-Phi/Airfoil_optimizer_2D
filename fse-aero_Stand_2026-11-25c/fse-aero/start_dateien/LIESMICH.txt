@@ -1,0 +1,19 @@
+Startdateien fuer SharePoint 03_Simulation\02_ML-Werkzeug\04_Testlauf_ML
+=====================================================================
+
+Hier liegt eine Kopie der Startdateien, damit sie mit dem Werkzeug versioniert
+und geprueft werden (tools/pruefe_25a.py, tools/bat_pruefen.py). BENUTZT werden
+sie im SharePoint-Ordner 04_Testlauf_ML - dorthin kopieren, wenn sich hier
+etwas aendert (alte Fassungen dort nach _alt_<Datum>).
+
+Stand 25.11.2026:
+  - Keine Pfade in (...)-Bloecken. Auf WS0X liegt SharePoint unter
+    "C:\Users\WS0X\OneDrive - stud.phwt.de (1)\...". Die ")" aus "(1)" beendete
+    in _projekt_finden.bat den Block zu frueh - cmd brach die GANZE Startdatei
+    ab, das Fenster blitzte nur auf (HPC_Tests_starten.bat, Mehrfachbewertung).
+    Jetzt Sprungmarken (goto). Pruefen: python tools/bat_pruefen.py <Ordner>
+  - Die Dateien zum Doppelklicken starten sich selbst in "cmd /k": das Fenster
+    bleibt offen, auch wenn etwas schiefgeht - die Meldung ist zu sehen.
+  - _lizenz.bat: alle Zeilen mit CRLF (9 Zeilen hatten nur LF).
+  - NEU Aufgabe_starten.bat: startet Aufgaben aus dem AeroTool, Reiter "Tests"
+    (Tests aus dem Testplan, Netzstudie, Mehrfachbewertung). Nicht von Hand.

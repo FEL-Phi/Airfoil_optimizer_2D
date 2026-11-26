@@ -1,0 +1,6 @@
+ah93w480b.dat	Profil zu dick (Dicke 0.4784)
+fx79w470a.dat	Profil zu dick (Dicke 0.4657)
+fx79w660a.dat	Profil zu dick (Dicke 0.6642)
+naca0050.dat	Profil zu dick (Dicke 0.5001)
+naca0060.dat	Profil zu dick (Dicke 0.6001)
+naca0080.dat	Profil zu dick (Dicke 0.8001)

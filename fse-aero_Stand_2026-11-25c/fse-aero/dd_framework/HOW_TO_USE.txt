@@ -1,0 +1,308 @@
+﻿FELSARIS CAE-OPTIMIERUNGSFRAMEWORK - HOW TO USE
+Stand: 16.11.2026
+============================================================
+
+1. ZWECK UND UMFANG
+------------------
+Dieses Python-Framework organisiert DoE (Design of Experiments),
+Einzieloptimierung (GA, Differential Evolution) und Mehrzieloptimierung
+(NSGA-II). Es erzeugt Variantenordner, Parameterdateien, optionale
+Simulationsaufrufe und Auswertungsdateien.
+
+GEPLANTE GEOMETRIEERZEUGUNG: Die Profilgeometrie wird direkt in Python
+aus den Designparametern bzw. PCA-Modengewichten berechnet. Es ist
+vorerst keine externe CAD-Schnittstelle vorgesehen. Deshalb bleibt
+cad_update.mode = "test_model".
+
+Das Framework enthaelt die Python-Parallelisierung
+(max_parallel_simulations). Der vollstaendige Testlauf funktioniert
+ohne STAR-CCM+. Die Python-Geometrieerzeugung ist noch als Funktion
+in die Kandidatenverarbeitung einzubinden; das STAR-CCM+-Makro und
+der AOA-Sweep sind ebenfalls projektspezifisch anzubinden.
+
+2. VORAUSSETZUNGEN
+-----------------
+- Windows 10/11, Linux oder macOS mit Python; fuer STAR-CCM+ gelten die
+  jeweiligen System-, Lizenz- und Installationsvoraussetzungen.
+- Python 3.11 oder 3.12 empfohlen (mindestens Python 3.10 wegen Syntax).
+- Internetzugang zur Erstinstallation der Pakete, sofern diese noch fehlen.
+- Fuer den Testmodus: kein STAR-CCM+, kein CAD-System, kein Compiler.
+- Fuer die geplante Python-Geometrieerzeugung: die zugehoerige
+  Python-Funktion und ggf. deren zusaetzliche Paketabhaengigkeiten.
+- Erst bei externer CFD-Berechnung: STAR-CCM+, Solver-Makro,
+  gueltige Lizenzen und ausreichende Rechenressourcen.
+
+Python-Pakete (direkt im Framework importiert):
+  numpy       numerische Arrays / Parametervektoren
+  scipy       Sobol- und Latin-Hypercube-Designs
+  pymoo       GA, Differential Evolution, NSGA-II, ask()/tell()
+  matplotlib  Konvergenz-, Pareto- und Ergebnisdiagramme
+
+Hinweis: scikit-learn, TensorFlow, PyTorch und pandas sind im vorhandenen
+Framework nicht direkt importiert. Die geplante Python-PCA- bzw.
+Geometriefunktion kann eigene zusaetzliche Pakete benoetigen.
+Solche Pakete erst nach Pruefung der echten Generator-Imports zur
+requirements.txt hinzufuegen; es wird keine CAD-Software vorausgesetzt.
+
+3. ORDNERSTRUKTUR
+----------------
+Felsaris_CAE_Optimierungsframework/
+|-- HOW_TO_USE.txt                  diese Anleitung
+|-- AGENTS.md                       Anweisungen fuer KI-/Coding-Assistenten
+|-- requirements.txt                Python-Abhaengigkeiten
+|-- 01_Framework/
+|   |-- main.py                     Startprogramm
+|   |-- ml_workflow/                Initialisierung / Config
+|   `-- framework_files/           Optimierung / CAD / CFD / Ergebnisse
+`-- 02_Projekte/
+    `-- Beispielprojekt/
+        `-- config.json             kleine lauffaehige Teststudie
+
+Jede Ausfuehrung erzeugt automatisch einen datierten Unterordner IM
+JEWEILIGEN PROJEKTORDNER mit 01_Arbeitsdateien, 02_Prozessdateien und
+03_Ergebnisse. Diese generierten Ordner muessen beim Versenden nicht
+mitgeschickt werden.
+
+4. INSTALLATION OHNE VIRTUELLE UMGEBUNG
+--------------------------------------
+Windows: PowerShell oder Eingabeaufforderung oeffnen und in den Ordner
+wechseln, in dem requirements.txt liegt.
+
+  py --version
+  py -m pip install -r requirements.txt
+  py -m pip check
+  py -c "import numpy, scipy, pymoo, matplotlib; print('Pakete OK')"
+
+Wenn das Kommando 'py' fehlt, 'python' anstelle von 'py' verwenden.
+Wenn mehrere Python-Versionen installiert sind, immer dieselbe Version
+fuer pip und Start verwenden, z. B. 'py -3.12 -m pip ...' und
+'py -3.12 01_Framework\main.py ...'.
+
+Eine .venv ist OPTIONAL. Eine bestehende .venv eines anderen Rechners
+sollte nicht mitversendet oder auf einen anderen Rechner kopiert werden.
+Bei fehlenden Schreibrechten im globalen Python kann unter Windows
+'py -m pip install --user -r requirements.txt' genutzt werden, sofern
+kein aktiviertes virtuelles Environment im Weg steht.
+
+5. ERSTER FUNKTIONSTEST
+----------------------
+Vom Verzeichnis mit requirements.txt starten:
+
+  py 01_Framework\main.py --config 02_Projekte\Beispielprojekt\config.json
+
+Das Beispiel rechnet mit dem mathematischen testmodell.py und verwendet
+NSGA-II mit drei Zielfunktionen. Die CAD-Stufe und die Simulation bleiben
+im Testmodus und erzeugen lediglich Fertigdateien. Es wird dabei
+noch keine reale Profilgeometrie erzeugt und keine CFD gerechnet.
+
+Erwartete Dateien im NEU erzeugten Durchlaufordner:
+  02_Prozessdateien/LOG
+  02_Prozessdateien/Varianten/<candidate_id>/Parameter.txt
+  02_Prozessdateien/Varianten/<candidate_id>/CAD_Updated.flag
+  02_Prozessdateien/Varianten/<candidate_id>/Simulation_Completed.flag
+  02_Prozessdateien/Varianten/<candidate_id>/Postprocessing.txt
+  03_Ergebnisse/evaluations.csv
+  03_Ergebnisse/Pareto.csv
+  03_Ergebnisse/Best.csv (sofern eine zul. Vorzugsloesung existiert)
+  03_Ergebnisse/*.png
+
+Ein Testlauf belegt weder echte CAD- noch Solverlizenzen. Das Beispiel
+hat nur 16 Bewertungen und eignet sich als einfacher Funktionstest.
+
+6. NEUES PROJEKT UND KONFIGURATION
+---------------------------------
+- Ordner '02_Projekte/MeinProjekt' anlegen.
+- Beispielprojekt/config.json hineinkopieren.
+- project.name exakt auf 'MeinProjekt' setzen (muss dem Ordnernamen
+  entsprechen).
+- initialization.framework_source_directory verweist relativ zum
+  Projektordner auf '../../01_Framework/framework_files'. Wird die
+  Ordnerstruktur geaendert, diesen Pfad ebenfalls anpassen.
+- parameters: Namen, start_value, minimum und maximum definieren.
+- objectives: eindeutige Namen, direction minimize/maximize und bei
+  Bedarf weight konfigurieren.
+- run.type: 'DoE' oder 'Optimization'.
+- doe.method: 'sobol' oder 'latin_hypercube'.
+- optimizer.method: 'ga' oder 'de' fuer genau EIN Ziel; 'nsga2'
+  fuer mindestens ZWEI Ziele.
+- optimizer.population_size, offspring_size, maximum_generations,
+  maximum_evaluations und RNG passend zum Rechenbudget setzen.
+- constraints.enabled aktivieren und Grenzwerte plausibel definieren.
+
+Beispiel fuer die Begrenzung paralleler Kandidaten-Pipelines (bereits
+im mitgelieferten Beispiel vorhanden):
+
+  "simulation": {
+    "mode": "test_model",
+    "indicator_file": "Simulation_Completed.flag",
+    "max_parallel_simulations": 2,
+    "wait_for_process_exit": true,
+    "polling_interval_seconds": 5,
+    "timeout_seconds": 60
+  }
+
+Dies ist NUR ein Abschnitt der config.json. Der existierende Abschnitt
+soll ergaenzt werden, nicht durch eine unvollstaendige JSON ersetzt.
+
+max_parallel_simulations gilt pro Python-Optimierungslauf und begrenzt
+aktuelle Kandidaten-Pipelines, nicht die Summe aller unabhaengig
+geoeffneten Optimierungen. CAD-/Postprocessing kann Poolplaetze belegen.
+CPU-Kerne, RAM und Solverlizenzen sind zusaetzlich zu begrenzen.
+
+7. GEOMETRIE DIREKT IN PYTHON (GEPLANTER STANDARD)
+--------------------------------------------------
+Fuer den vorgesehenen Anwendungsfall wird die Geometrie durch eine
+Python-Funktion erzeugt, beispielsweise aus PCA-Modengewichten. Ein
+separates CAD-Programm und ein CAD-Makro werden vorerst nicht benoetigt.
+
+In der config.json bleibt fuer die CAD-Stufe:
+
+  "cad_update": {
+    "mode": "test_model",
+    "indicator_file": "CAD_Updated.flag",
+    "polling_interval_seconds": 2,
+    "timeout_seconds": null
+  }
+
+Dies ist ein BEISPIELABSCHNITT; in einer bestehenden config.json nur
+passende Schluessel bearbeiten. Die bisherigen "command"-Platzhalter
+koennen stehen bleiben, solange mode="test_model" gesetzt ist.
+
+WICHTIGER UNTERSCHIED ZWISCHEN TEST UND ECHTER GEOMETRIEERZEUGUNG:
+- Der bestehende process_manager.py erzeugt bei cad_update.mode=
+  "test_model" nur CAD_Updated.flag. Er fuehrt KEINE Python-Geometrie-
+  Funktion aus und exportiert auch keine STEP-Datei.
+- Der unveraenderte Testbetrieb mit testmodell.py prueft weiterhin nur
+  Optimierer, Parallelitaet, Dateiuebergabe und Ergebnisverarbeitung.
+- Erst wenn die Python-Geometriefunktion in den Kandidatenablauf
+  eingebunden wurde, entstehen echte Profilgeometrien. Diese
+  Integration ist im beigefuegten Paket noch NICHT implementiert.
+
+Vorgesehene Integration pro Kandidat:
+  1) optimizer.ask() erzeugt Designparameter / PCA-Modengewichte.
+  2) candidate_exporter schreibt Parameter.txt im Variantenordner.
+  3) Eine Python-Funktion liest die Parameter und berechnet das Profil.
+  4) Sie legt die Geometrie z. B. als STEP oder anderes geeignetes
+     Geometrieformat im SELBEN Variantenordner ab.
+  5) Erst nach erfolgreicher Geometrieerzeugung wird die CAD-Teststufe
+     mit CAD_Updated.flag abgeschlossen.
+  6) Danach folgt die Simulationsstufe und die Auswertung.
+
+Fuer eine technische Integration bietet sich ein Aufruf der
+Geometriefunktion in der Kandidatenpipeline vor
+execute_process_stage(cad_update) an. Bei einer Exception darf der
+Kandidat nicht mit einem erfolgreichen Geometriesignal fortfahren.
+Der Python-Generator muss pro Kandidat eigene Datei- und temporaere
+Namen verwenden, insbesondere bei parallelen Kandidaten.
+
+Geometrie-Python-Bibliotheken werden nicht pauschal vorausgesetzt:
+Nach Vorliegen des echten Generators dessen Imports pruefen und alle
+zusaetzlichen Pakete in requirements.txt dokumentieren.
+
+8. SIMULATION, POSTPROCESSING UND DEFAULT DYNAMICS
+-------------------------------------------------
+A) Reiner FRAMEWORK-TEST (Stand der Beispielkonfiguration):
+   cad_update.mode  = "test_model"
+   simulation.mode  = "test_model"
+   evaluation.mode  = "test_model"
+
+   Dabei wird weder ein reales CAD-Modell noch eine CFD-Loesung
+   erzeugt. testmodell.py liefert synthetische Zielfunktionswerte.
+
+B) Spaetere Python-Geometrie + EXTERNE CFD (separater Integrationsschritt):
+   cad_update.mode  = "test_model"  (Python erzeugt Geometrie davor)
+   simulation.mode  = "external"    (STAR-CCM+-Aufruf)
+   evaluation.mode  = "external"    (echtes Postprocessing)
+
+   simulation.command wird dann mit einer JSON-LISTE aus dem echten
+   STAR-CCM+-Programmaufruf und den Makroargumenten belegt.
+   Das Makro importiert die von Python erstellte Geometrie aus dem
+   Kandidatenordner, legt fuer alle AOA-Werte passende Operationen und
+   Regionen an, berechnet die Winkel und speichert die Ergebnisse.
+   Simulation_Completed.flag darf erst nach Abschluss geschrieben
+   werden. Auch das externe Postprocessing muss implementiert sein.
+
+   Pro PCA-Parametersatz gibt es genau EINEN Optimierungskandidaten.
+   Die AOA-Werte sind Betriebspunkte desselben Kandidaten. Im
+   Postprocessing werden CL/CD je AOA verglichen, die Abtriebsgrenze
+   beruecksichtigt und pro Kandidat die konfigurierten Zielfunktionen
+   als Postprocessing.txt exportiert, z. B.:
+
+     Zielfunktion_1=14.3245
+     Zielfunktion_2=2.1845
+     Zielfunktion_3=4.0291
+
+   Die Namen muessen exakt mit objectives in config.json uebereinstimmen.
+   Die Datei zuerst temporaer schreiben und dann atomar umbenennen.
+   Aktuell akzeptiert der Parser nur die konfigurierten Zielfunktionen.
+   Fuer eine separate CL-Hard-Constraint-Kennzahl muss der Parser
+   erweitert werden; alternativ kann eine fachlich korrekte skalare
+   Bewertung vor dem Export gebildet werden.
+
+C) PARALLELISIERUNG:
+   simulation.max_parallel_simulations begrenzt die gleichzeitig
+   bearbeiteten Kandidaten-Pipelines. Jede Pipeline braucht einen
+   eigenen Variantenordner, eine eigene Geometrie und getrennte
+   Simulationsergebnisse. Python-Geometriefunktionen muessen bei
+   parallelem Aufruf threadsicher bzw. voneinander isoliert sein.
+   max_parallel_simulations begrenzt keine internen AOA-Regionen.
+
+9. FEHLERSUCHE
+--------------
+'No module named ...': mit dem Interpreter installieren, der auch
+main.py startet. 'py -m pip install -r requirements.txt' wiederholen.
+
+'Projektname und Ordnername stimmen nicht ueberein': project.name
+und Verzeichnis unter 02_Projekte exakt angleichen.
+
+'Framework-Ordner nicht gefunden': relativen Pfad unter initialization
+pruefen und auf 01_Framework/framework_files zeigen lassen.
+
+'REPLACE_WITH_...' oder Solverstart fehlgeschlagen: Externe
+command-Listen enthalten noch Platzhalter. Bei cad_update.mode=
+"test_model" werden CAD-command-Platzhalter ignoriert.
+
+Warten ohne Ende: Indikatordatei fehlt, liegt im falschen
+Kandidatenordner oder der externe Prozess beendet sich nicht.
+Fuer externe Prozesse sinnvolle Timeouts setzen.
+
+'Simulation_Completed.flag vorhanden, Prozess laeuft weiter': bei
+wait_for_process_exit=true bleibt ein Poolplatz bis zum Prozessende
+reserviert. Solver-Makro sauber beenden lassen.
+
+Keine Best.csv oder Pareto.csv: Alle Kandidaten koennen Hard Constraints
+verletzt haben. evaluations.csv und LOG auswerten.
+
+10. FERTIGES PAKET VERSENDEN
+---------------------------
+MITSCHICKEN:
+- 01_Framework/main.py, ml_workflow/ und framework_files/ mit allen
+  Python-Dateien, einschliesslich parallel_candidate_runner.py.
+- 02_Projekte/<Beispiel>/config.json ohne echte Ergebnisordner.
+- HOW_TO_USE.txt, AGENTS.md, requirements.txt.
+
+WEGLASSEN:
+- .venv, venv und andere Interpreter-/Paketordner
+- __pycache__, .pytest_cache, *.pyc
+- datierte Ausfuehrungsordner (deren 01_Arbeitsdateien,
+  02_Prozessdateien und 03_Ergebnisse)
+- alte CSV, Logs, grosse CAD/Sim-Ergebnisse, lokale Pfadangaben,
+  Lizenzen, Zugangsdaten und sensible Projektdaten
+
+Das Versand-ZIP dieses Pakets enthaelt Quellcode, Dokumentation
+und ein kleines Testprojekt. Die Python-Geometriefunktion ist noch
+zu integrieren; der konkrete STAR-CCM+-Workflow wird durch die
+Empfaenger lokal eingerichtet, falls CFD-Berechnungen gewuenscht sind.
+
+11. HINWEISE ZUR QUELLVERSION
+----------------------------
+Die Python-Module stammen aus dem zugreifbaren SharePoint-Framework
+vom August 2026. Die drei Parallelisierungsmodule (workflow.py,
+process_manager.py, parallel_candidate_runner.py) wurden aus dem
+am 13.11.2026 erzeugten Parallel-Patch eingebunden. Lokale Aenderungen,
+die seitdem auf einem anderen Rechner vorgenommen wurden, sind vor
+dem Ueberschreiben oder Versenden mit diesem Paket abzugleichen.
+
+Weder die echte Python-Geometrieerzeugung noch der gesamte
+STAR-CCM+-Produktivworkflow wurden im vorliegenden Paket als
+vollstaendig implementiert oder erfolgreich getestet ausgewiesen.

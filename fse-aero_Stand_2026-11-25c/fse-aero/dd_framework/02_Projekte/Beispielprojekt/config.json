@@ -1,0 +1,188 @@
+{
+  "project": {
+    "name": "Beispielprojekt"
+  },
+  "run": {
+    "type": "Optimization",
+    "_info": "Mögliche Werte: DoE oder Optimization"
+  },
+  "initialization": {
+    "framework_source_directory": "../../01_Framework/framework_files"
+  },
+  "parameters": [
+    {
+      "name": "Parameter_1",
+      "start_value": 0.0,
+      "minimum": -5.0,
+      "maximum": 5.0
+    },
+    {
+      "name": "Parameter_2",
+      "start_value": 0.0,
+      "minimum": -5.0,
+      "maximum": 5.0
+    }
+  ],
+  "objectives": [
+    {
+      "name": "Zielfunktion_1",
+      "direction": "minimize",
+      "weight": 0.7
+    },
+    {
+      "name": "Zielfunktion_2",
+      "direction": "minimize",
+      "weight": 0.3
+    },
+    {
+      "name": "Zielfunktion_3",
+      "direction": "minimize",
+      "weight": 0.5
+    }
+  ],
+  "multi_objective": {
+    "preferred_solution": {
+      "enabled": true,
+      "method": "weighted_sum",
+      "normalization": "pareto_min_max"
+    },
+    "_info": {
+      "enabled": "Erzeugt zusätzlich eine gewichtete Vorzugslösung als Best.csv.",
+      "weighted_sum": "Addiert die normalisierten Zielfunktionswerte entsprechend ihrer Gewichte.",
+      "pareto_min_max": "Normiert jede Zielfunktion innerhalb der ermittelten Pareto-Menge auf Werte zwischen 0 und 1."
+    }
+  },
+  "constraints": {
+    "enabled": false,
+    "items": [
+      {
+        "name": "Grenze_Zielfunktion_1",
+        "description": "Zielfunktion 1 darf höchstens 20 betragen.",
+        "type": "hard",
+        "source": "postprocessing",
+        "value_name": "Zielfunktion_1",
+        "operator": "<=",
+        "limit": 20.0,
+        "tolerance": 0.0,
+        "violation_scale": 20.0
+      },
+      {
+        "name": "Grenze_Zielfunktion_2",
+        "description": "Zielfunktion 2 darf höchstens 5 betragen.",
+        "type": "hard",
+        "source": "postprocessing",
+        "value_name": "Zielfunktion_2",
+        "operator": "<=",
+        "limit": 5.0,
+        "tolerance": 0.0,
+        "violation_scale": 5.0
+      },
+      {
+        "name": "Grenze_Zielfunktion_3",
+        "description": "Zielfunktion 3 darf höchstens 5 betragen.",
+        "type": "hard",
+        "source": "postprocessing",
+        "value_name": "Zielfunktion_3",
+        "operator": "<=",
+        "limit": 5.0,
+        "tolerance": 0.0,
+        "violation_scale": 5.0
+      }
+    ]
+  },
+  "cad_update": {
+    "mode": "test_model",
+    "command": [
+      "REPLACE_WITH_CAD_EXECUTABLE",
+      "REPLACE_WITH_CAD_MACRO_ARGUMENT",
+      "REPLACE_WITH_CAD_MACRO",
+      "{parameter_file}",
+      "{variant_directory}",
+      "{indicator_file}"
+    ],
+    "indicator_file": "CAD_Updated.flag",
+    "output_file": "CAD_Model_Updated.CAD_EXTENSION",
+    "polling_interval_seconds": 2,
+    "timeout_seconds": 60
+  },
+  "simulation": {
+    "mode": "test_model",
+    "command": [
+      "REPLACE_WITH_SIMULATION_EXECUTABLE",
+      "REPLACE_WITH_SIMULATION_MACRO_ARGUMENT",
+      "REPLACE_WITH_SIMULATION_MACRO",
+      "{variant_directory}",
+      "{indicator_file}"
+    ],
+    "indicator_file": "Simulation_Completed.flag",
+    "polling_interval_seconds": 5,
+    "timeout_seconds": 60,
+    "max_parallel_simulations": 2,
+    "wait_for_process_exit": true
+  },
+  "evaluation": {
+    "mode": "test_model",
+    "polling_interval_seconds": 5,
+    "timeout_seconds": 60
+  },
+  "doe": {
+    "method": "sobol",
+    "number_of_samples": 8,
+    "rng": {
+      "mode": "fixed",
+      "seed": 42
+    },
+    "include_start_design": true,
+    "_available_methods": {
+      "sobol": "Gleichmäßige Raumabdeckung; Punktzahl möglichst als Zweierpotenz wählen.",
+      "latin_hypercube": "Gute Verteilung bei frei wählbarer fester Punktzahl."
+    },
+    "_rng_info": {
+      "fixed": "Verwendet den angegebenen Seed und erzeugt reproduzierbare Punkte.",
+      "random": "Erzeugt bei jedem Lauf einen neuen Seed; der eingetragene Seed wird ignoriert."
+    }
+  },
+  "optimizer": {
+    "method": "nsga2",
+    "population_size": 8,
+    "offspring_size": 4,
+    "maximum_generations": 2,
+    "maximum_evaluations": 16,
+    "stagnation_generations": 0,
+    "stagnation_tolerance": 1e-08,
+    "failure_penalty": 1e+30,
+    "rng": {
+      "mode": "fixed",
+      "seed": 42
+    },
+    "initial_design": {
+      "method": "sobol",
+      "include_start_design": true
+    },
+    "operators": {
+      "crossover_probability": 0.9,
+      "crossover_eta": 15.0,
+      "mutation_probability": "automatic",
+      "mutation_eta": 20.0
+    },
+    "de": {
+      "variant": "DE/rand/1/bin",
+      "crossover_rate": 0.9,
+      "scale_factor": 0.8
+    },
+    "_available_methods": {
+      "ga": "Genetischer Algorithmus für eine Zielfunktion; erzeugt Kinder durch Selektion, Crossover und Mutation.",
+      "de": "Differential Evolution für eine Zielfunktion und kontinuierliche Parameter.",
+      "nsga2": "Genetischer Mehrzielalgorithmus; benötigt mindestens zwei Zielfunktionen und erzeugt eine Pareto-Menge."
+    },
+    "_parameter_info": {
+      "population_size": "Anzahl der Individuen in der Elternpopulation.",
+      "offspring_size": "Anzahl der neu erzeugten Kinder je Generation.",
+      "maximum_generations": "Maximale Anzahl vollständig bewerteter Kindergenerationen.",
+      "maximum_evaluations": "Maximale Gesamtzahl der Modellbewertungen einschließlich Anfangspopulation.",
+      "stagnation_generations": "Abbruch nach dieser Anzahl an Generationen ohne ausreichende Verbesserung; 0 deaktiviert den Abbruch.",
+      "stagnation_tolerance": "Mindestverbesserung, die als Fortschritt gewertet wird.",
+      "failure_penalty": "Interner Ersatzwert für fehlgeschlagene oder ungültige Modellauswertungen."
+    }
+  }
+}

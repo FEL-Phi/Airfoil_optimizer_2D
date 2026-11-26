@@ -1,0 +1,115 @@
+DD-Fassung von Phis Felsaris CAE-Optimierungsframework
+=======================================================
+Stand 18.11.2026. Grundlage: Felsaris_Framework.zip von Phi (16.11.2026,
+08_Aerodynamik in Saison_2027). Phis Original bleibt dort unveraendert;
+dies hier ist UNSERE Fassung (Default Dynamics), mitgeliefert in fse-aero.
+
+Was anders ist als bei Phi (im Code mit "DD-Erweiterung" markiert)
+------------------------------------------------------------------
+1. evaluation_manager.py / constraint_manager.py / parallel_candidate_runner.py:
+   Postprocessing.txt darf neben den Zielfunktionen ZUSATZWERTE enthalten,
+   wenn sie in config.json unter evaluation.additional_values stehen
+   (bei uns: C_L, Geometrie, Winkel_grad, Rueckstroemung, Abtrieb_bei_Winkel).
+   Constraints mit source "postprocessing" duerfen sie benutzen. So laeuft
+   "C_L <= -3" als echter harter Constraint (Phis AGENTS.md, Punkt 4).
+   Unbekannte Namen sind weiterhin ein Fehler.
+2. workflow.py: Solange noch kein Entwurf alle Constraints einhaelt, bricht
+   der Lauf nicht mehr nach Generation 1 ab ("kein zulaessiges Design"),
+   sondern optimiert ueber die Verletzung weiter.
+3. (18.11.2026) dd_baubarkeit.py, eingehaengt in workflow.py und
+   optimizer_engine.py: nur baubare Fluegel rechnen. Steht in config.json
+   unter optimizer.dd_baubarkeit (traegt dd_projekt_anlegen.py ein):
+     - Anfangspopulation: Phis LHS-Vorschlaege, die nicht baubar sind,
+       werden neu gezogen, bis alle Plaetze baubar sind. Das Startdesign
+       bleibt, wenn es baubar ist.
+     - Kinder: ein pymoo-Repair verschiebt sie, statt sie wegzuwerfen:
+       zu lang/zu hoch -> alle Sehnen gemeinsam kuerzen (Proportionen
+       bleiben, Overlap/Spalt werden mitgekuerzt); Spalt/Schlitz falsch ->
+       Overlap und Spalt verschieben (erst nah am Wunsch, dann ueber den
+       ganzen Bereich). Winkel bleiben. Die Profilform wird nur angefasst,
+       wenn ein Profil kein Koerper mehr ist (Ober- und Unterseite kreuzen
+       sich) - dann ein kleines Stueck Richtung Startprofil.
+     - Klappt das nach 6 Runden nicht: neu ziehen (nichts haengt).
+     - Was passiert ist, steht in 03_Ergebnisse\Baubarkeit.log.
+   Fehlt der Eintrag (oder "enabled": false, Schalter --ohne-baubarkeit),
+   laeuft alles wie in Phis Original. Die Pruefung selbst steckt in
+   fse_aero/dd_baubar.py (dieselbe wie in der Werkstatt).
+
+Alles andere (main.py, Optimierer, DoE, Ergebnisdateien, Plots) ist Phis Code.
+
+Wie es mit fse-aero zusammenarbeitet
+------------------------------------
+Phis Framework denkt sich die Zahlen aus. Je Kandidat ruft es als
+"simulation.command" fse-aero auf (tools/dd_kandidat.py -> fse_aero/werkstatt.py):
+
+  Parameter.txt -> Fluegel bauen + pruefen (Bauraum, Mindestspalt, Schlitz
+  verengt sich, jedes Element >= 60 mm Sehne) -> STEP -> Star-CCM+ (Makro V22, alle Winkel in EINER
+  Rechnung) -> Winkelwahl nach Phi (winkel.py: kleinster Widerstand bei
+  Ziel-Abtrieb, interpoliert, 1,5 Grad Abstand zur Abloesung)
+  -> AOA_results.csv, Postprocessing.txt -> Simulation_Completed.flag
+
+Nicht baubare Entwuerfe werden NICHT gerechnet; sie bekommen einen
+Constraint-Verstoss "Geometrie" (wie weit daneben), damit der Optimierer
+lernt, wohin er muss. Ziel: C_D minimieren. Constraint: C_L <= -Ziel.
+Seit 18.11.2026 (Marco) ist der Anstellwinkel des Hauptelements frei: Er legt
+die Grundlage des Fluegels fest und gilt intern als 0 Grad, der Sweep dreht den
+ganzen Fluegel um diese Lage (-2/0/+2 Grad). So arbeitet auch der eigene GA.
+Bis 17.11. lag er fest auf 0 Grad (Phi); das geht weiter mit --main-winkel-fest.
+
+Seit 19.11.2026:
+  - Flaps 10 bis 110 % der Hauptelement-Sehne (18.11.: 100 %), Slats 10 bis 50 %.
+  - Jedes Element mindestens 60 mm Sehne (ein 25-mm-Flap liess sich in Lauf v2
+    nicht vernetzen; unter 60 mm liegt Re unter etwa 6e4, dort ist RANS unsicher).
+  - Slat moeglich: --elemente 4 --slats 1 (Slat + Hauptelement + 2 Flaps). Der
+    Slat ist ein vollwertiges Element mit eigener Form, Sehne, Winkel, Overlap
+    und Spalt und entwickelt sich mit.
+  - Variantenordner aufgeraeumt: oben nur Parameter.txt, Postprocessing.txt,
+    AOA_results.csv, ERGEBNIS.txt (+ FEHLER.txt) und die Flags; dazu
+      Bilder/      je Groesse und Winkel nah/nachlauf (3840 Pixel breit),
+                   Bilder/Netz (Netz bei 0 Grad), Bilder/Netzdetails (netz_*.png)
+      Daten/       Verlaeufe, Profilpunkte, sweep.csv, Abgleich, erbgut.json, STEP
+      Protokolle/  star.log, werkstatt.log
+
+Hoehenvergleich (seit 19.11.2026 nachts, Schritt8_Hoehen_nachrechnen.bat)
+-------------------------------------------------------------------------
+Nach einem fertigen Lauf die besten Kandidaten bei anderen Hoehen nachrechnen
+(Nicken und Einfedern am Auto). Im Lauf sitzt der tiefste Punkt bei 0 Grad auf
+45 mm; der Vergleich rechnet standardmaessig 30 und 50 mm. Geometrie, Bauraum-
+pruefung und Winkel-Sweep bleiben gleich, nur die Lage ueber der Strasse aendert
+sich. Auswahl: zulaessige zuerst nach kleinstem C_D, sonst kleinster Verstoss.
+  python tools\dd_hoehen.py --aufbau dd_framework\02_Projekte\<Projekt>\aufbau.json ^
+         --lauf dd_framework\02_Projekte\<Projekt>\<Datum>_Optimization --hoehen 30,50 --anzahl 3
+Ergebnis: <Lauf>\04_Hoehenvergleich\Hoehenvergleich.txt und .csv, dazu je
+Kandidat und Hoehe ein Variantenordner (<Kandidat>_tief030mm usw.).
+Abgebrochen: neu starten, fertige Ordner werden uebersprungen.
+
+Projekt anlegen und starten
+---------------------------
+Im Ordner fse-aero:
+  python tools\dd_projekt_anlegen.py Frontfluegel_Ziel3 --ziel-cl 3 --winkel -2 0 2 ^
+         --population 8 --kinder 4 --generationen 3
+Dann im Ordner fse-aero\dd_framework:
+  python 01_Framework\main.py --config 02_Projekte\Frontfluegel_Ziel3\config.json
+
+Einfacher: 02_ML-Werkzeug\04_Testlauf_ML\Schritt7_DD_Framework_starten.bat
+(traegt Star-CCM+, Basis-Sim, Kerne und Lizenzdatei ein wie Schritt 5).
+
+Zum Testen ohne Star-Lizenz: --bewertung panel (reibungsfrei, Widerstand
+ist dann nur ein Ersatzwert - entscheidet nichts).
+
+Pruefung: python tools\pruefe_dd.py (laeuft auch in pruefe_alles.py mit).
+
+Neu am 19.11.2026 abends
+------------------------
+- Laeufe werden jetzt im AeroTool angelegt und gestartet (Reiter "Neuer
+  Lauf"). Vor dem Start sieht man alle Entwuerfe der ersten Generation und
+  kann einzelne neu wuerfeln oder durch gerechnete Fluegel ersetzen. Die
+  Auswahl steht in 02_Projekte/<Projekt>/startgeneration.json; der Haken
+  dd_baubarkeit.py uebernimmt sie als Anfangspopulation (Baubarkeit.log:
+  "... Entwuerfe aus startgeneration.json").
+- Winkel relativ zum Nachbarn (Hauptelement -5..20, Flaps 5..35 Grad
+  steiler als davor, Slat -35..5), Spalt 3..15 mm, Overlap 0..25 mm.
+  Mit --winkel-absolut in dd_projekt_anlegen.py geht es wie bisher.
+- Start: 04_Testlauf_ML/DD_Lauf_starten.bat (ruft das AeroTool auf),
+  Ausgabe in 02_Projekte/<Projekt>/konsole.log.
+

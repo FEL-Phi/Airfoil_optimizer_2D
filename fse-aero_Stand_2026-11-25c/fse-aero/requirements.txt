@@ -1,0 +1,22 @@
+# Getestet mit Python 3.11, mindestens 3.10.
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+PyYAML>=6.0
+
+# Phis Optimierer (dd_framework, seit 17.11.2026) - GA/DE/NSGA-II
+pymoo>=0.6.1,<0.7
+
+# AeroTool - die Variantenansicht (python -m fse_aero.aeroview), seit 17.11.2026
+PySide6>=6.6
+
+# Zentrale Ergebnistabelle als Excel (tools/ergebnistabelle.py, seit 22.11.2026)
+openpyxl>=3.1
+
+# Der CAD-Kern OpenCascade. Gebraucht fuer zwei Dinge:
+#   * den Export gegenzulesen - eine STEP, die nur der eigene Schreiber
+#     versteht, ist keine STEP
+#   * den Abgleich - die STEP nachmessen, die aus dem CAD zurueckkommt
+# Das Paket ist gross (rund 400 MB). Wer nur Profile erzeugen und ansehen
+# will, kommt ohne aus; fuer die Optimierungsschleife nicht.
+cadquery-ocp>=7.7

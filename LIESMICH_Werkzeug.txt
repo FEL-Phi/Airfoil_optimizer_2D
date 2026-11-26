@@ -1,0 +1,637 @@
+Das Python-Werkzeug fse-aero - Stand 25.11.2026 abends (25c)
+================================================
+
+fse-aero_Stand_2026-11-25c.zip (neuester Stand) enthaelt das komplette Werkzeug: Programmcode,
+Profildatenbank, gelernte Profil-DNA, Star-CCM+-Makro, Selbstpruefungen.
+Aeltere Zips liegen in _alt.
+
+Installieren bzw. aktualisieren (einmal pro Rechner):
+  VOR_DEM_TEST_pruefen.bat hier doppelklicken. Sie entpackt das neueste Zip
+  nach Dokumente\FSE\fse-aero (die eigene config\default.yaml bleibt),
+  prueft Python, installiert die Pakete und laesst alle Selbstpruefungen
+  laufen. Erwartet: "Alles in Ordnung".
+
+Neu am 25.11.2026 abends (Zip 25c, Makro V25 unveraendert) - Selbstpruefung haengt nicht mehr:
+  !! 26.11.2026 frueh: Die erste 25c-Zip (25.11. 17:31) hatte den Ordner fse-aero\ nicht -
+     sie wurde direkt nach Dokumente\FSE entpackt, der alte Stand lief weiter. Ersetzt
+     (gleicher Inhalt, jetzt mit Ordner); die fehlerhafte liegt in _alt (..._FEHLER_ohne_Ordner).
+     VOR_DEM_TEST_pruefen.bat prueft das jetzt vor dem Entpacken und zeigt den
+     installierten Stand an. Wer die erste 25c entpackt hat: in Dokumente\FSE die
+     losen Teile (.gitignore, README.md, requirements.txt, VOR_DEM_TEST_pruefen.bat,
+     config, data, dd_framework, fse_aero, outputs, start_dateien, tools) nach
+     Dokumente\FSE\_zu_loeschen_2026-11-26 verschieben. fse-aero\ selbst bleibt.
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  - VOR_DEM_TEST_pruefen.bat lief auf WS0X ewig: pruefe_25a hat unter Windows
+    die echte Aufgabe_starten.bat in einem minimierten Fenster gestartet (das
+    blieb bei "Taste druecken" stehen), und pruefe_dd, pruefe_aeroview und
+    pruefe_23e stuerzten an Zeichen wie Delta oder Pfeil ab (Windows-Zeichensatz).
+  - Jetzt: Die Pruefungen schreiben UTF-8, die echte Startdatei wird in der
+    Pruefung nie gestartet, jede Pruefung hat hoechstens 15 min (danach wird sie
+    samt allem, was sie gestartet hat, beendet und als FEHLER gemeldet), und
+    vor jeder Pruefung steht "laeuft ... (seit Uhrzeit)".
+  - Dauer auf WS0X etwa 8-10 min. Erwartet: "22 von 22" (pruefe_kette, pruefe_makro
+    und pruefe_hpc duerfen unter Windows "uebersprungen" sein).
+
+Neu am 25.11.2026 nachmittags (Zip 25b, Makro V25 unveraendert) - Cp-Plots scharf:
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  - Cp-Verlauf, Wand (y+/Abloesung) und Profile sind im AeroTool jetzt beim
+    Hineinzoomen scharf: das AeroTool zeichnet sie aus den Messwerten und
+    zeigt beim Zoomen eine Vektorgrafik statt vergroesserter Pixel (bis 1200 %).
+    Der Cp-Verlauf kommt dafuer immer aus der Wandtabelle (Daten\wand_AOA_k.csv),
+    auch bei Rechnungen, die schon ein fertiges Cp-Bild haben.
+  - Rechtsklick auf das Bild: "Als Vektorgrafik speichern (SVG)" - fuer Doku
+    und Plakat, beliebig vergroesserbar (Word/PowerPoint/Overleaf koennen SVG).
+  - Die Cp-Bilder, die die Werkstatt schreibt (Bilder\Cp-Verlauf), haben jetzt
+    3000 x 1875 statt 1600 x 1000 Pixel (gilt fuer neue Rechnungen).
+  - VOR_DEM_TEST_pruefen.bat erwartet jetzt "21 von 21".
+
+Neu am 25.11.2026 (Zip 25a, Makro V25 unveraendert) - Startdateien repariert,
+kleine Bildschirme, Reiter "Tests":
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  - STARTDATEIEN REPARIERT (04_Testlauf_ML, die neuen Fassungen liegen schon
+    dort, die alten in 04_Testlauf_ML\_alt_2026-11-25): Auf WS0X liegt SharePoint
+    unter "C:\Users\WS0X\OneDrive - stud.phwt.de (1)\...". Die ")" aus "(1)"
+    hat _projekt_finden.bat zerschossen - HPC_Tests_starten.bat (und
+    Mehrfachbewertung, Unruhe ...) brachen sofort ab, das Fenster blitzte nur
+    kurz auf. Der HPC-Weg ohne Slurm ist deshalb noch gar nicht gelaufen.
+    Jetzt ohne Pfade in (...)-Bloecken. Die Dateien zum Doppelklicken lassen
+    das Fenster offen, auch wenn etwas schiefgeht - die Meldung ist zu sehen
+    (danach steht dort eine Eingabezeile; Fenster einfach schliessen).
+  - AeroTool passt sich dem Bildschirm an: Groesse beim Start aus dem
+    Bildschirm (kleiner Bildschirm: maximiert), Kopfzeile wird schmal, Knopf-
+    leisten brechen um, Seitenspalten werden schmaler; geht bis etwa 1024 x 600.
+    Fenster auf einen kleineren Bildschirm geschoben: passt sich an. Groesse und
+    Lage werden gemerkt.
+  - NEU Reiter "Tests": Tests und Studien starten, ohne Startdateien zu
+    bearbeiten - links die Aufgabe, in der Mitte Erklaerung und Einstellungen,
+    rechts die Auftraege mit laufendem Protokoll, Anhalten, Ergebnis oeffnen:
+      Test aus dem Testplan (A2, B0, A3, B3 ... B10), Netzstudie am Fluegel,
+      Mehrfachbewertung (Hoehen x Winkel, Bremsfall), Unruhe nachrechnen,
+      Stufe 2 anlegen, HPC einrichten (oeffnet das Fenster mit den Fragen).
+    Gerechnet wird lokal oder auf dem HPC - wie in HPC einrichten eingestellt.
+    Ohne Lauf v5 nimmt ein Test die besten Fluegel des gewaehlten Laufs.
+    Die Auftraege bleiben sichtbar, auch wenn das AeroTool geschlossen wird
+    (gespeichert in %USERPROFILE%\FSE_Testlauf\Aufgaben).
+  - NEU Netzstudie N1: ein Fluegel mit Oberflaechennetz grob / Basis / fein /
+    sehr fein (Regel Airfoil: 2,25 / 1,5 / 1,0 / 0,67 mm, Proximity 6/8/12/16),
+    verglichen mit der eigenen Basisstufe, mit Zellenzahl. Fuer 0 Grad etwa
+    fuenfmal schneller. Eigene Stufen: Ordner mit Rezept-Dateien (*.txt).
+  - VOR_DEM_TEST_pruefen.bat erwartet jetzt "20 von 20".
+
+Neu am 24.11.2026 frueh (Zip 24a, Makro V25 unveraendert) - Literatur-Startentwuerfe, Faustregel:
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  - Literatur-Startentwuerfe (V13, Marco 24.11.): In jedem neuen Lauf
+    bekommen 2 Startentwuerfe die Lage der Flaps aus dem Motorsport mit
+    Bodeneffekt (Luftfahrtwerte bewusst nicht):
+      Bodeneffekt (Zhang & Zerihan 2003): Spalt 3,2 %, Overlap 2,4 % der
+        Fluegellaenge (bei 570 mm etwa 18 und 14 mm), Flaps 10 Grad steiler.
+        Die Quelle nennt keinen relativen Klappenwinkel - 10 Grad sind eine
+        eigene Wahl aus dem F1-Bereich.
+      F1 2D (Granados-Ortiz 2023): Spalt 9,8 mm, Overlap 12 mm (bei 575 mm,
+        auf die Laenge umgerechnet), Flaps 8 Grad steiler.
+    Profilform und Sehnen sind zufaellig, Slats bleiben, wie sie sind.
+    Hoechstens ein Viertel der Population. AeroTool, Reiter "Neuer Lauf":
+    Feld "Literatur-Startentwuerfe" (0 = aus); in der Startgeneration
+    stehen sie auf Platz 2 und 3 mit Namen. Alte Projekte: 0.
+  - Faustregel dC_D/dC_L <= 3 (de Wilde 2021): AeroTool, Statistik ->
+    "Abtrieb / Widerstand" und statistik.md. Auf der Pareto-Front ist der
+    letzte Fluegel markiert (Ring), bis zu dem mehr Abtrieb lohnt; teurere
+    Schritte sind grau gestrichelt. Gilt fuers ganze Auto - fuer den
+    Frontfluegel allein nur Orientierung.
+  - HPC ohne Slurm: Die Knotensuche zaehlt "ipv6-allnodes" & Co. aus
+    /etc/hosts nicht mehr als Rechner.
+  - VOR_DEM_TEST_pruefen.bat erwartet jetzt "19 von 19" (neu: pruefe_23e).
+
+Neu am 23.11.2026 abends (Zip 23d, Makro V25 unveraendert) - HPC ohne Slurm, Kipppunkt aus:
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  - HPC OHNE Slurm: Slurm ist aus, der HPC soll neu aufgesetzt werden. Bis
+    dahin startet das Werkzeug Star-CCM+ selbst per ssh auf dem HPC:
+      1. VOR_DEM_TEST_pruefen.bat (spielt 23d ein, config bleibt).
+      2. 04_Testlauf_ML\HPC_einrichten.bat: bei "Ohne Slurm direkt auf dem HPC
+         rechnen?" j. Danach sucht das Fenster Rechenknoten (node..) und
+         zeigt je Rechner Kerne, Last, gleiches Home, Star-CCM+. Vorschlag mit
+         Enter nehmen; '-' = auf dem Anmelderechner (masternode) selbst.
+      3. Kerne je Rechnung (16) und insgesamt (hoechstens 2/3 des Rechners,
+         damit Prof. Karl & Co. Platz haben). Testfall rechnen lassen.
+      4. "Neue Laeufe auf dem HPC rechnen?" j - dann rechnen auch
+         HPC_Tests_starten.bat und Mehrfachbewertung_starten.bat auf dem HPC.
+    Vor jedem Start schaut das Werkzeug in die Last des Rechners und wartet,
+    bis Platz fuer die eigenen Kerne ist. Zeitlimit wie bisher; Anhalten
+    beendet alle Prozesse der Rechnung. Hat der Rechner weniger Kerne als
+    eingestellt, kommt eine klare Meldung statt endlosem Warten.
+    Bitte Phi/Bryan Bescheid geben: ohne Slurm verteilt niemand die Kerne.
+    Wenn Slurm wieder laeuft: HPC_einrichten.bat, "Wieder ueber Slurm rechnen?" j.
+    Nach dem Neuaufsetzen des HPC: HPC_einrichten.bat noch einmal ganz
+    (Schluessel, Benutzer und Star-CCM+-Pfad koennen sich aendern).
+  - Kipppunkt erst mal raus (Marco): Mehrfachbewertung ohne Kipppunkt.txt
+    und ohne Gipfel-Linien. Hoehen wieder 30,35,40,45,55,65,70,90 mm, WINKEL
+    wieder der ganze Sweep -8 ... +2. Wer ihn doch will: in
+    Mehrfachbewertung_starten.bat KIPPPUNKT=ja. Bodenabstand je Lauf bleibt
+    einstellbar, Standard 45 mm.
+
+Neu am 23.11.2026 nachmittags (Zip 23c, Makro V25 unveraendert) - Kipppunkt:
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  - (seit 23d nur noch mit KIPPPUNKT=ja, siehe oben)
+  - Mehrfachbewertung findet den Kipppunkt selbst: neu Kipppunkt.txt/.csv im
+    Ordner 04_Hoehenvergleich - je Fluegel der Gipfel der Kurve Abtrieb ueber
+    Hoehe (auch beim Bremswinkel), wie steil sie darunter faellt, und ein
+    Vorschlag fuer den Bodenabstand (Gipfel + 5 mm Bremsweg, auf 5 mm
+    aufgerundet, mindestens 30 mm). Unten steht ein Vorschlag fuer den
+    naechsten Lauf. Die Kurvenbilder zeigen Gipfel und Vorschlag als Linien.
+  - Hoehen jetzt 30 bis 70 mm in 5-mm-Schritten und 90 mm.
+  - WINKEL=kipp (Standard in Mehrfachbewertung_starten.bat): je Fluegel nur
+    0, der Winkel aus dem Lauf und der Bremswinkel - etwa viermal schneller
+    als der ganze Sweep. Der ganze Sweep (Test B1) geht weiter mit
+    WINKEL=-8,-7,...,2.
+  - Achtung Basis: Lauf v5 rechnete mit 2D_Basis_Frontfluegel_v1.sim (stand
+    so in seinen Einstellungen). Darum:
+      HPC-Test A2 rechnet automatisch mit der Basis des Laufs,
+      neuer Test B0 rechnet die Referenzfluegel mit der Basis aus _pfade.bat
+      (v4.2); B3 bis B10 vergleichen sich mit B0, sobald B0 fertig ist.
+      Reihenfolge: A2, A3, B0, dann die anderen.
+    Die Ergebnisdateien sagen oben, womit verglichen wurde.
+  - Reiter "Neuer Lauf": vorgewaehlt ist jetzt die freigegebene Basis
+    (Eintrag "(freigegeben)").
+  - HPC: jede Rechnung bleibt auf einem Knoten (#SBATCH --nodes=1).
+
+Neu am 23.11.2026 mittags (Zip 23b, Makro V25 unveraendert) - V3, V7, V12:
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  Gilt fuer NEUE Laeufe; alte Laeufe rechnen und zeigen sich unveraendert.
+  - V3 Pareto ist jetzt die Vorgabe (Reiter "Neuer Lauf", Feld "Optimierung"):
+    NSGA-II sucht die ganze Reihe der besten Kompromisse aus Abtrieb und
+    Widerstand, ohne Ziel-c_L ("ohne Latte"). Jeder Fluegel zaehlt mit seinem
+    nutzbaren Winkel mit dem meisten Abtrieb. Harte Bedingungen nur: baubar
+    und mindestens ein nutzbarer Winkel. Ergebnis: Pareto.csv / Pareto.png im
+    Lauf (03_Ergebnisse). Eine Untergrenze fuer c_L gibt es als Schalter
+    (Standard aus). "Ziel-c_L" rechnet wie bis zum 23.11.
+  - Bodenabstand je Lauf einstellbar (bisher fest 45 mm): wegen des
+    Kipppunkts lieber etwas ueber dem Abtriebsmaximum sitzen - den Wert nach
+    der Mehrfachbewertung (V5) waehlen.
+  - V12 Kantenradien nach T 2.4.1 (Standard an): Nase des vordersten Elements
+    mindestens 3 mm Radius (eine zu spitze Nase wird in den vorderen 10 % der
+    Sehne aufgedickt), Hinterkante des letzten Elements mindestens 2 mm dick
+    und halbrund (Bogen in der STEP), Gurney 2 mm dick mit runder Spitze.
+    Verdeckte Kanten im Schlitz bleiben, wie sie sind (offene Frage 8).
+  - V7 Stufe 2: 04_Testlauf_ML\Stufe2_anlegen.bat. Friert die Formen der
+    besten 4-5 Entwuerfe eines fertigen Laufs ein (ueber die Pareto-Reihe
+    verteilt oder nach Namen) und sucht nur Winkel, Overlap und Spalt neu;
+    ein Zusatzgen Form_Nr waehlt die Form. Danach im AeroTool starten.
+  - Mehrfachbewertung waehlt im Pareto-Lauf Fluegel ueber die Reihe verteilt
+    (meister Abtrieb bis wenigster Widerstand) statt nur den kleinsten
+    Widerstand.
+  - HPC-Tests: B5 braucht keine eigene Basis-Kopie mehr (die Basis rechnet
+    schon mit Gamma-Transition; B5 macht nur die erste Zelle duenn genug,
+    y+ ~1). Neu B10: Kantenradien (V12) gegen den Lauf.
+  - Basis: seit 23.11.2026 ist 2D_Basis_Frontfluegel_v4.2.sim freigegeben
+    (03_Simulation\00_Basis_freigegeben, in _pfade.bat eingetragen).
+
+Neu am 23.11.2026 (Zip 23a, Makro V25 unveraendert) - Vorschlaege V1-V8:
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  Gilt fuer NEUE Laeufe (Reiter "Neuer Lauf" bzw. dd_projekt_anlegen.py).
+  Alte Laeufe rechnen und zeigen sich unveraendert.
+  - V1 Mindestlaenge 560 mm: Zu kurze Entwuerfe werden gestreckt (wie zu
+    lange gekuerzt werden), auch in der Startgeneration.
+  - V2 Winkel -6/-4/-2/0/+2 Grad. Jeder Winkel wird mit dem tiefsten Punkt
+    auf 45 mm gerechnet ("Hoehe je Winkel: tiefster Punkt"); die reine
+    Drehung um die Nase haette bei -6 Grad manche Fluegel unter 30 mm
+    gebracht. Rechenzeit je Kandidat etwa +60 %.
+  - V4 Unruhe in Klassen: ruhig / periodisch / driftend (aus den Verlaeufen
+    von Cl und Cd). Gleichmaessig schwingende Winkel zaehlen mit dem Mittel
+    ueber ganze Schwingungen. Schwellen vorlaeufig (Drift 1 %, Spanne 20 %,
+    2 Schwingungen) bis Test B3/B4. Neu in ERGEBNIS.txt je Winkel:
+    konfig_N_unruhe, ..._unruhe_nutzbar, ..._cl_spanne; fuer die ganze
+    Rechnung residuen_abfall_dekaden (Literatur: 3 bis 4).
+    04_Testlauf_ML\Unruhe_nachrechnen.bat zeigt fuer einen FERTIGEN Lauf
+    (Standard v5), wie viele Entwuerfe damit nutzbar gewesen waeren.
+  - V5 Mehrfachbewertung: 04_Testlauf_ML\Mehrfachbewertung_starten.bat
+    (ersetzt Schritt8). Hoehen 30-90 mm, Winkel -8 bis +2 in 1-Grad-Schritten,
+    Bremsfall (5 mm tiefer, 1 Grad steiler), Bilder Kurve_<Kandidat>.png.
+    Mit PARALLEL=6 auf dem HPC mehrere gleichzeitig.
+  - V6 Grenzen: Flap-Winkel 5-25 Grad, Spalt 3-20 mm, Flap-Sehne hoechstens
+    100 % des Hauptelements.
+  - V8 Gurney-Gen (im Reiter "Neuer Lauf" ankreuzen, Standard aus): Leiste
+    an der Hinterkante des letzten Elements, 0-2 % der Sehne, 1 mm dick,
+    gebaut ab 0,3 % und 1 mm. Erst nach Test B8 in einen grossen Lauf.
+  - c_L bleibt auf 1 m^2 bezogen. Neu daneben: abtrieb_sehne (c_l bezogen
+    auf die Gesamtlaenge, vergleichbar mit der Literatur) und gesamtlaenge_mm
+    in ERGEBNIS.txt; das AeroTool zeigt beides.
+  - HPC-Tests A2, A3, B3-B8: 04_Testlauf_ML\HPC_Tests_starten.bat (oben TEST=
+    eintragen). Ergebnis: <Lauf>\05_HPC_Tests\<Test>\Ergebnis_<Test>.txt.
+  - Ein Lauf von einem anderen Rechner (z. B. v5 von WS0X) laesst sich jetzt
+    auch auf dem Laptop nachrechnen: fehlende Pfade aus aufbau.json ersetzt
+    das Werkzeug durch die eigenen.
+
+Neu am 22.11.2026, fuenfter Stand (Zip 22e, Makro V25 im Zip):
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  - AERO-TOOL (Aerodynamics Viewer): alles in EINEM Fenster.
+    04_Testlauf_ML\AeroTool_starten.bat wie bisher. Reiter:
+      Varianten          Bilder, Kennwerte, Vergleich A/B (wie bisher)
+      Verlauf            Diagramme, Vielfalt, Phis Bilder (wie bisher)
+      Statistik          Ueberblick, Verlauf, Abtrieb/Widerstand (Klick auf
+                         einen Punkt waehlt die Variante), Konvergenz,
+                         Abloesung, Einfluss der Gene, Vielfalt;
+                         Knoepfe "Bild speichern" und "Bericht (HTML)"
+      Laeufe vergleichen Laeufe anhaken -> Kennzahlen und Grafik
+      Ergebnistabelle    alle Varianten, sortieren, filtern, Doppelklick
+                         zeigt die Variante; Knopf "Excel erstellen"
+                         (alle Laeufe -> 06_Ergebnisse_gesamt)
+      Neuer Lauf         wie bisher
+    Statistik_erstellen.bat und Ergebnistabelle_erstellen.bat braucht es
+    damit nicht mehr (sie gehen aber weiter).
+  - Schneller: Rechnen im Hintergrund, Nachbarbilder werden vorgeladen
+    (Pfeiltasten ohne Warten), Verlauf zeichnet beim Variantenwechsel nur
+    die Markierung neu, Tabelle mit vielen Spalten in Sekundenbruchteilen,
+    das 20-s-Nachsehen laeuft im Hintergrund.
+  - Entwuerfe ohne nutzbaren Winkel (alle unruhig) zeigt das Tool jetzt auch
+    in alten Laeufen als "unruhig - nicht nutzbar" (gelb), nicht als
+    zulaessig. Generationen-Knoepfe brechen bei vielen Generationen um.
+
+Neu am 22.11.2026, vierter Stand (Zip 22d, Makro V25 im Zip):
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  - WICHTIGE KORREKTUR DER BEWERTUNG (Befund aus Lauf v5): Ein Entwurf, bei
+    dem KEIN Winkel nutzbar ist (alle unruhig oder hinter der Abloesegrenze),
+    gilt jetzt immer als unzulaessig und landet hinter allen Entwuerfen mit
+    nutzbarem Winkel. Bisher zaehlte dann der unruhige Abtrieb bei -2 Grad;
+    erreichte er das Ziel, galt der Entwurf sogar als zulaessig (v5: G05-K07).
+    Neu in ERGEBNIS.txt: sweep_winkel_nutzbar (ja/nein) und
+    sweep_abtrieb_bewertung (das bekommt das Framework als C_L).
+  - Statistik und Ergebnistabelle zeigen "nutzbarer_winkel" und den besten
+    Entwurf MIT nutzbarem Winkel; Pareto-Front nur aus nutzbaren Entwuerfen.
+
+Neu am 22.11.2026, zweiter und dritter Stand (Zip 22b/22c, Makro V25 im Zip):
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  - STATISTIK: 04_Testlauf_ML\Statistik_erstellen.bat doppelklicken
+    (Enter = alle Laeufe, oder einen Namensteil eingeben, z. B. v4_relativ).
+    Ergebnis: 06_Ergebnisse_gesamt\Statistik\Statistik.html (oeffnet sich
+    von selbst), dazu statistik.md, kennzahlen.json und je Lauf die Bilder:
+      _verlauf     c_L und c_D je Generation als Boxplot, bester bisher, Ziel
+      _pareto      c_L ueber c_D, Pareto-Front beschriftet
+      _einfluss    Einfluss der Gene (Spearman-Rangkorrelation; * = auch
+                   nach Korrektur fuer viele Gene noch auffaellig)
+      _konvergenz  Residuen am Ende, Schwankung von c_L je Winkel, Anteil
+                   ruhiger (stationaerer) Rechnungen je Winkel, c_L-Verlaeufe
+                   (wenn die Verlaufsdateien lesbar sind), sonst Rechenzeit
+      _abloesung   c_L ueber dem Winkel je Variante, Rueckstroemung je Winkel
+      _vielfalt    wie im AeroTool
+      vergleich    alle Laeufe nebeneinander
+  - Ergebnistabelle zusaetzlich je Winkel: Schwankung c_L/c_D und
+    "konvergiert".
+Neu am 22.11.2026 (Zip 22a, Makro V25 im Zip):
+  !! NICHT auf einem Rechner installieren, auf dem gerade ein Lauf rechnet.
+  - ZENTRALE ERGEBNISTABELLE (Wunsch Phi): 04_Testlauf_ML\Ergebnistabelle_
+    erstellen.bat doppelklicken. Sammelt jede Variante aus allen Laeufen in
+    02_ML-Werkzeug\06_Ergebnisse_gesamt:
+      Ergebnisse_gesamt.xlsx  (Blaetter Varianten, Laeufe, Erklaerung)
+      Ergebnisse_alle_Varianten.csv / Ergebnisse_alle_Laeufe.csv (fuer Python)
+    Je Variante: Lauf, Kennung, Eltern, Status, Platz, c_L nutzbar, Winkel,
+    c_D, Gleitzahl, Abloesewinkel, y+, Residuen, Zellen, Rechenzeit,
+    c_L/c_D/ruhig/y+/Rueckstroemung je Winkel, alle Gene, Fehlergrund.
+    Je Lauf: Fehlerquote, bester Entwurf, Vielfalt am Anfang/Ende.
+    Jederzeit neu ausfuehren (die Excel-Datei vorher schliessen).
+  - NACHRECHNEN: im AeroTool Knopf "Nachrechnen (.sim) ..." (oder Rechtsklick
+    aufs Bild). Rechnet die gewaehlte Variante noch einmal mit Star-CCM+ und
+    hebt die Simulation auf: FSE_Testlauf\Nachrechnen\<Lauf>_<Variante>_<Zeit>
+    \fall.sim. Eigenes Fenster; wartet auf eine freie Lizenz.
+  - NETZFEHLER "vertex-connected source surfaces" (je etwa jede 20. Variante,
+    in v2 und v4 jeweils INITIAL_0007): Makro V25 vernetzt dann noch einmal
+    mit leicht geaendertem Offset-Abstand (x0,93, dann x1,08) und schreibt
+    netz_ausweg in ERGEBNIS.txt. V25 liegt im Zip (tools\makros); in
+    02_Makro_Star-CCM+ wird es erst nach dem laufenden Lauf ausgetauscht.
+  - Neues Paket openpyxl (fuer die Excel-Datei) - VOR_DEM_TEST installiert es.
+
+
+Neu am 21.11.2026 (Zip 21a, Makro V24 unveraendert):
+  - DRUCKVERLAUF (Cp-Plot) je Variante und Winkel, wie Phi ihn zeigte:
+    Cp ueber x fuer jedes Element, Saug- und Druckseite, rote Kreuze =
+    Rueckstroemung, darunter eine kurze Lesehilfe. Die Werkstatt schreibt
+    das Bild nach jeder Rechnung nach Bilder\Cp-Verlauf\AoA_<Winkel>\nah.png
+    (aus den Wandtabellen des Makros V24). Im AeroTool: Bildart
+    "Cp-Verlauf". Fuer V24-Rechnungen ohne fertiges Bild zeichnet das
+    AeroTool es selbst. Laeufe vor V24 haben keine Wandtabellen.
+  - HPC: Vorgabe jetzt 32 Kerne je Rechnung und 160 Kerne fuer alle
+    zusammen (die PoD-Lizenz begrenzt nur die Zahl GLEICHZEITIGER
+    Rechnungen, nicht die Kerne). HPC_einrichten.bat fragt beide Werte und
+    kann den Testfall mit mehreren Kernzahlen rechnen (z. B. 16,32) und
+    die Zeiten vergleichen.
+
+Neu am 20.11.2026, dritter Stand (Zip 20c, Makro V24 unveraendert):
+  - RECHNEN AUF DEM HPC (wie mit Phi am 20.11. besprochen). Das Werkzeug
+    und Phis Framework bleiben auf dem Sim-PC; nur Star-CCM+ rechnet auf
+    dem HPC. Je Kandidat:
+      1. kleinen Kandidatenordner per scp auf den HPC schieben
+         (Basis-Sim und Makro nur einmal je Inhalt, in ~/fse_ml/_basis)
+      2. Job mit sbatch starten (16 Kerne je Rechnung, einstellbar)
+      3. warten, bis Slurm fertig meldet (alle 20 s nachfragen)
+      4. nur Ergebnisse, Tabellen, Bilder und star.log zurueckholen -
+         KEINE .sim (der HPC ist fast voll, Phi will dort keine Sim-Dateien)
+      5. Ordner auf dem HPC loeschen
+  - Einmal einrichten: 04_Testlauf_ML\HPC_einrichten.bat (auf dem Sim-PC,
+    nach VOR_DEM_TEST_pruefen.bat). Fragt den HPC-Benutzernamen, legt einen
+    SSH-Schluessel an (danach Anmeldung ohne Passwort; nur dabei fragt ssh
+    EINMAL selbst nach dem Passwort, das Werkzeug speichert es nicht),
+    prueft Slurm und Platz, sucht Star-CCM+ auf dem HPC, rechnet auf
+    Wunsch einen Testfall und stellt auf Wunsch um auf "ausfuehrung: hpc".
+  - Umschalten von Hand: config\default.yaml, starccm: ausfuehrung: hpc
+    bzw. lokal. Einstellungen im Abschnitt hpc: (Kerne je Rechnung,
+    Kerne gesamt, Partition, Pfad zu Star-CCM+).
+  - Lizenzschluessel: steht nie im Jobskript. Er geht verschluesselt per
+    ssh in eine Datei, die der Job sofort liest und loescht; im star.log
+    wird er geschwaerzt, bevor es zurueckkommt.
+  - Im AeroTool fuer HPC-Laeufe "Kerne insgesamt" z. B. 96 eintragen und
+    unter "Lizenzen ..." beim Schluessel die Zahl der Rechnungen, die
+    gleichzeitig laufen duerfen (z. B. 6). 6 x 16 Kerne = 96.
+  - Je Kandidat neu: hpc.log (was mit dem HPC passiert ist), hpc_slurm.log,
+    hpc_job.sh - alle im Unterordner Protokolle.
+  - Neue Pruefung pruefe_hpc.py (Attrappe statt echtem HPC). Erwartet jetzt
+    16/16 Suiten.
+
+Neu am 20.11.2026, zweiter Stand (Zip 20b, Makro V24):
+  - Makro V24: legt je Winkel eine Wandtabelle ab (wand_AOA_k.csv, in
+    Daten). Darin je Stelle am Fluegel: Lage, y+, Wandschubspannung, Cp.
+    Wirkt erst im naechsten Lauf (vorher VOR_DEM_TEST_pruefen.bat).
+  - AeroTool, neue Bildart "Wand": wo das hoechste y+ sitzt (Kreuz), und
+    je Element, wo auf der Saugseite Rueckstroemung ist (rot) und ab
+    welchem x/c die Stroemung abloest.
+  - Rechte Seite: "RECHNUNG" sagt jetzt, fuer welchen Winkel die Werte
+    gelten und dass sie fuer den ganzen Fluegel gelten. Neue Tabelle
+    "JE ELEMENT": y+ max, Rueckstroemung Saugseite und Abloesung ab x/c
+    je Element (nur bei Laeufen mit Makro V24).
+
+Neu am 20.11.2026 (Zip 20a, Makro V23 unveraendert):
+  - Reiter "Neuer Lauf": Die Anzeige blieb nach dem Ende eines Laufs
+    stehen (z. B. "noch etwa 0 h 35 min", obwohl der Lauf laengst fertig
+    war). Grund: Windows meldet auf Deutsch "keine Aufgaben ... ausgefuehrt"
+    mit einem Umlaut, den das Tool nicht lesen konnte. Behoben.
+
+Neu am 19.11.2026, neunter Stand (Zip 19i, Makro V23 unveraendert):
+  - Reiter "Neuer Lauf", RECHNUNG -> "Lizenzen ...": Power-on-Demand-
+    Schluessel eintragen (je Schluessel: wie viele Rechnungen gleichzeitig).
+    Gespeichert nur auf diesem Rechner in FSE_Testlauf\lizenz_podkey.txt,
+    angezeigt werden nur die letzten 4 Zeichen.
+  - "Kerne insgesamt": das Tool verteilt sie gleichmaessig auf die
+    Rechnungen, die gleichzeitig laufen (je mindestens 2 Kerne).
+  - Fehler behoben: Bei mehreren gleichzeitigen Rechnungen haetten alle
+    denselben Schluessel genommen. Jetzt reserviert jede ihren Platz
+    (FSE_Testlauf\lizenz_plaetze, darin steht nichts Geheimes).
+  - Protokoll: "fuer" statt "f?r".
+
+Neu am 19.11.2026, achter Stand (Zip 19h, Makro V23 unveraendert):
+  - Das AeroTool laedt von selbst neu: Alle 20 Sekunden schaut es nach, ob
+    neue Ergebnisse da sind (liest nur Zeitstempel). Generation, Variante,
+    Vergleich A, Bildart und Zoom bleiben. Stand man auf der neuesten
+    Generation, geht es mit der neuen weiter. Von Hand: F5 oder Knopf
+    "Neu laden" oben.
+
+Neu am 19.11.2026, siebter Stand (Zip 19g, Makro V23 unveraendert):
+  - Strg+C kopiert das Bild so, wie man es sieht (mit Zoom, beim Vergleich
+    beide Bilder). Strg+S speichert es als PNG.
+  - Rechtsklick ins Bild: Originalbild kopieren oder oeffnen, Ordner der
+    Variante oeffnen.
+  - Reiter Verlauf: Klick auf einen Punkt waehlt die Variante, Doppelklick
+    zeigt ihre Bilder. Oben lassen sich Phis Ergebnisbilder waehlen
+    (03_Ergebnisse, z. B. Convergence.png).
+  - Fehler behoben: Der Verlauf stuerzte ab, wenn eine Generation gar kein
+    Ergebnis hatte.
+
+Neu am 19.11.2026, sechster Stand (Zip 19f, Makro V23 unveraendert):
+  - AeroTool, Vergleich zweier Varianten neu gebaut. Bisher wechselte die
+    Leertaste nur das Bild, rechts blieben die Zahlen der aktuellen
+    Variante stehen - das sah aus, als stimme der Vergleich nicht.
+      A          Variante als A merken, dann mit Pfeil links/rechts weiter.
+                 A bleibt auch beim Wechsel der Studie gemerkt.
+      V          nebeneinander (links A, rechts jetzt) / einzeln
+      Leertaste  einzeln: Bild UND Kennwerte zwischen A und jetzt wechseln
+      Esc        Vergleich beenden
+  - Rechts oben "Vergleich mit A": Abtrieb, Cd, Abtrieb/Cd in Prozent
+    (gruen = besser als A), darunter nur die Geometrie, die anders ist.
+  - Neue Bildart "Profile uebereinander": beide Umrisse aufeinandergelegt.
+  - Zoom mit dem Mausrad, Ziehen verschiebt, Doppelklick oder 0 = ganzes
+    Bild. Nebeneinander zoomen beide Bilder gemeinsam; der Zoom bleibt beim
+    Blaettern durch die Varianten stehen.
+  - Der gewaehlte Anstellwinkel bleibt erhalten, wenn man zwischendurch die
+    Netzdetails ansieht.
+
+Neu am 19.11.2026, fuenfter Stand (Zip 19e, Makro V23 unveraendert):
+  - AeroTool, neuer Reiter "Neuer Lauf": Laeufe mit Phis Framework dort
+    einstellen und starten statt ueber Schritt7-Dateien.
+      1. Links einstellen (Elemente, Ziel, Sweep, Population, Grenzen,
+         Basis-Sim, Kerne), "Anlegen und Startgeneration erzeugen".
+      2. In der Mitte erscheinen alle Entwuerfe der ersten Generation, noch
+         ohne Rechnung. Anklicken, dann "Neu wuerfeln", "Startentwurf
+         einsetzen" oder "Gerechneten Fluegel einsetzen ..." (Ordner mit
+         erbgut.json, z. B. OPT_G003_CHILD_0001 oder kandidat_03).
+      3. "Lauf starten": Der Lauf laeuft in einem eigenen, minimierten
+         Fenster (04_Testlauf_ML\DD_Lauf_starten.bat). Die Ausgabe geht in
+         konsole.log - ein Klick ins Fenster haelt den Lauf nicht mehr an.
+         Das AeroTool darf zu sein.
+      4. Rechts: Fortschritt, Restzeit, Protokoll, "Abbrechen",
+         "Ergebnisse ansehen".
+  - Winkel relativ zum Nachbarn: Hauptelement -5 bis 20 Grad, jeder Flap 5
+    bis 35 Grad steiler als das Element davor, Slat -35 bis 5 Grad. Spalt
+    3 bis 15 mm, Overlap 0 bis 25 mm. Alles im Reiter aenderbar.
+  - AeroTool_Phi-Laeufe_ansehen.bat ist nicht mehr noetig (in
+    04_Testlauf_ML\_alt_ab_2026-11-19). Nach VOR_DEM_TEST_pruefen.bat
+    reicht AeroTool_starten.bat fuer alles. Der Ordner
+    Dokumente\FSE\fse-aero_ansicht kann dann geloescht werden.
+
+Neu am 19.11.2026, vierter Stand (Zip 19d, Makro V23 unveraendert):
+  - Das AeroTool zeigt jetzt auch Laeufe aus Phis Framework
+    (<Datum>_Optimization): Generationen, Varianten, Bilder je Winkel,
+    Netzdetails, Verlaeufe. Zulaessig, C_D und Verstoss kommen aus
+    03_Ergebnisse\evaluations.csv. G03-K04 steht fuer OPT_G003_CHILD_0004.
+  - Es findet diese Laeufe selbst unter dd_framework\02_Projekte. Ein
+    kopierter Lauf (z. B. im SharePoint) laesst sich ueber "Ordner oeffnen ..."
+    waehlen. Wer den Projektordner waehlt, bekommt den neuesten Lauf darin.
+  - Zum Ansehen, ohne das Werkzeug anzufassen, mit dem gerade gerechnet wird:
+    04_Testlauf_ML\AeroTool_Phi-Laeufe_ansehen.bat. Sie startet das AeroTool
+    aus Dokumente\FSE\fse-aero_ansicht (eigene Kopie von 19d) und oeffnet den
+    neuesten fertigen Lauf in 09_Persoenlich\Marco\Frontfluegel_Ziel3_v3_Slat.
+
+Neu am 19.11.2026, dritter Stand (Zip 19c, Makro V23):
+  - Das Star-CCM+-Makro exportiert jetzt die Residuen (Wunsch von Phi):
+      residuen.csv                  alle Iterationen, eine Spalte je Residuum
+      Bilder\Residuen\residuen.png  der Residuen-Plot als Bild
+    In ERGEBNIS.txt stehen die Endwerte (residuum_continuity usw.),
+    residuum_max und residuen = ok / fehlen / leer / fehler. Alle Winkel
+    rechnen in einer Simulation, die Residuen gelten also fuer alle Winkel.
+  - Eine Grenze fuer die Residuen ist vorbereitet, aber aus
+    (RESIDUUM_GRENZE = 0 oben im Makro). Sobald Phi einen Wert nennt, zaehlt
+    ein Kandidat nur noch als konvergiert, wenn alle Residuen darunter liegen.
+  - AeroTool: neue Bildart "Residuen". Bei Netzdetails ist die Winkelwahl
+    ausgeblendet (gilt fuer alle Winkel), dadurch passt die Leiste wieder
+    auf einen Full-HD-Bildschirm.
+  - WICHTIG: Ein Lauf, der schon rechnet (v3 auf Uni-PC und Laptop), nutzt
+    weiter Zip 19b und Makro V22. V23 gilt erst, wenn vor dem naechsten Lauf
+    VOR_DEM_TEST_pruefen.bat gelaufen ist. Das alte Makro liegt in
+    02_Makro_Star-CCM+\_alt\FseFall_V22_de0bf346.java.
+
+Neu am 19.11.2026, zweiter Stand (Zip 19b, Makro V22 unveraendert):
+  - Jedes Element mindestens 60 mm Sehne (vorher 40 mm). Bei 40 mm und 16 m/s
+    liegt die Reynolds-Zahl nur bei etwa 40 000; dort bildet das RANS-Modell
+    die Stroemung nicht sicher ab.
+  - Neu: Schritt8_Hoehen_nachrechnen.bat (in 04_Testlauf_ML). Nach einem
+    fertigen Lauf werden die besten 3 Kandidaten noch einmal gerechnet, mit
+    dem tiefsten Punkt auf 30 mm und auf 50 mm (im Lauf: 45 mm). So sieht man,
+    wie empfindlich ein Fluegel auf Nicken und Einfedern reagiert.
+    Ergebnis: <Lauf>\04_Hoehenvergleich\Hoehenvergleich.txt
+    Hoehen und Anzahl stehen oben in der .bat (HOEHEN=30,50, ANZAHL=3).
+
+Neu am 19.11.2026 (Zip 19a, Makro V22):
+  - Bauraum wieder 580 mm lang: T 2.1.3 (75 mm vor dem Reifen) wird nur bei
+    geradeaus gestellter Lenkung gemessen; 625 mm minus 45 mm Reserve fuer
+    Endplatte, 3D-Form und Toleranz. Eine eigene config\default.yaml mit 625,
+    600 oder 550 wird beim naechsten Start (Schritt 5 oder 7) auf 580 gesetzt.
+  - Hauptelement-Winkel frei (interner 0-Grad-Bezug, der Sweep dreht um ihn).
+  - Flaps 10 bis 110 % des Hauptelements, Slats 10 bis 50 %.
+  - Jedes Element mindestens 40 mm Sehne (ein 25-mm-Flap liess sich im Lauf
+    vom 18.11. nicht vernetzen).
+  - Slat moeglich (Schritt 7 diesmal als Test mit Slat: Projekt
+    Frontfluegel_Ziel3_v3_Slat, 4 Elemente = Slat + Hauptelement + 2 Flaps).
+  - Weniger Dateien je Variante: oben nur Parameter.txt, Postprocessing.txt,
+    AOA_results.csv, ERGEBNIS.txt und die Flags; dazu die Ordner
+      Bilder\      je Groesse und Winkel nah/nachlauf, jetzt 3840 Pixel breit
+                   (vorher 1920); Bilder\Netz (Netz bei 0 Grad) und
+                   Bilder\Netzdetails (Nahaufnahmen des Netzes)
+      Daten\       Verlaeufe, Profilpunkte, sweep.csv, Abgleich, STEP
+      Protokolle\  star.log, werkstatt.log
+    Die doppelten Bilder der Vorlage (bild_*_Master_*.png, je ~6 MB) entfallen.
+    Eine Variante belegt damit etwa 20 statt 37 MB.
+
+Neu am 18.11.2026 (Zip 18a, Makro V21 unveraendert):
+  - Bauraum jetzt 550 mm lang (vorher 580). Die 2D-Studie gilt fuer den
+    mittleren Bereich des Fluegels zwischen den Reifen; der Bereich vor dem
+    Reifen und die Endplatte bekommen ein eigenes Konzept (3D). Eine eigene
+    config\default.yaml mit 625, 600 oder 580 wird beim naechsten Start
+    (Schritt 5 oder 7) automatisch auf 550 gesetzt.
+  - Phis Optimierer (Schritt 7) rechnet nur noch baubare Fluegel:
+      * Die erste Generation wird so lange neu gezogen, bis alle Plaetze
+        baubar sind (am 17.11. war es nur 1 von 8).
+      * Kinder werden repariert statt verworfen: zu lang -> alle Sehnen
+        gemeinsam kuerzen (Proportionen bleiben); Spalt/Schlitz falsch ->
+        Overlap und Spalt verschieben. Winkel bleiben. Klappt das nicht,
+        wird neu gezogen.
+      * Protokoll: 03_Ergebnisse\Baubarkeit.log im Ergebnisordner.
+  - Schritt 7 legt dafuer ein neues Projekt an: Frontfluegel_Ziel3_v2
+    (der Lauf vom 17.11. bleibt unter Frontfluegel_Ziel3 liegen).
+
+Neu am 17.11.2026 abends (Zip 17d, Makro V21):
+  - Schneller und genauer rechnen (mit Phi abgestimmt): hoechstens 4000 statt
+    6000 Schritte. Schwingt die Stroemung bis zum Ende, zaehlt das Mittel der
+    letzten 1000 Iterationen statt 200. Grund: Auswertung der Studie Ziel cL 3
+    (0 und +2 Grad schwingen oft dauerhaft, Mittel ueber 200 lag bis 35 %
+    daneben). Neu in ERGEBNIS.txt: makro_version, max_schritte.
+  - Bilder je Anstellwinkel in Phis Ordnerstruktur:
+      Bilder\<Groesse>\AoA_<Winkel>\nah.jpg und nachlauf.jpg
+    (Velocity, CpT, ... - Netzbilder weiter wie bisher). Das AeroTool zeigt sie:
+    Winkel oben ueber dem Bild waehlen, Taste W = naechster Winkel, Tasten
+    1, 2, 3 ... = Winkel direkt. Fuer aeltere Laeufe gibt es nur 0 Grad.
+  - Das Makro selbst liegt wie immer in 02_Makro_Star-CCM+ und gilt sofort;
+    das Zip braucht man fuers AeroTool und die Selbstpruefungen.
+
+Neu am 17.11.2026, 14:30 (Zip 17c):
+  - AeroTool: Knopf "Bedienung (F1)" oben - zeigt alle Tasten auf einen
+    Blick (erscheint beim ersten Start von selbst). Tasten auch unter dem
+    Bild und als Hinweis beim Darueberfahren mit der Maus.
+
+Neu am 17.11.2026 nachmittags (Zip 17b):
+  - AeroTool: Variantenansicht im DD-Design, Dark (schwarz) oder Light.
+    Start: 04_Testlauf_ML\AeroTool_starten.bat. Generationen und Varianten
+    durchklicken, Bilder (Velocity, CpT, Netz, Geometrie, Netzdetails),
+    Kennwerte, Geometrie, Anstellwinkel, Verlauf ueber die Generationen.
+    Tasten: Pfeile links/rechts Variante, hoch/runter Bildart, Bild auf/ab
+    Generation, N nah/Nachlauf, A Vergleich merken, Leertaste A <-> aktuell.
+  - Neues Paket PySide6 - VOR_DEM_TEST_pruefen.bat installiert es.
+
+Neu am 17.11.2026 (Zip 17a):
+  - Phis Optimierer (Felsaris-Framework) ist als UNSERE Fassung dabei:
+    fse-aero\dd_framework. Phis Original in 08_Aerodynamik bleibt unveraendert.
+    Phis Programm denkt sich die Fluegel aus, fse-aero baut und rechnet sie
+    (tools\dd_kandidat.py). Ziel: C_D minimieren, harte Grenze C_L <= -3.
+    Nicht baubare Entwuerfe werden nicht gerechnet, sondern als Verstoss
+    "Geometrie" zurueckgemeldet. Main fest bei 0 Grad, der Sweep dreht.
+  - Start: 04_Testlauf_ML\Schritt7_DD_Framework_starten.bat. NICHT parallel
+    zu einer laufenden Studie (Lizenz, Kerne).
+  - Neues Paket pymoo - VOR_DEM_TEST_pruefen.bat installiert es.
+  - Erklaerung: fse-aero\dd_framework\LIESMICH_DD.txt
+
+Neu am 16.11.2026 (Zip 16a, Makro V19 unveraendert):
+  - Basis-Sim ist jetzt 2D_Basis_Frontfluegel_v3.sim (in _pfade.bat
+    eingetragen): Netz aus der Netzstudie, Surface Proximity im Spalt,
+    Maximum Steps 6000.
+  - Overlap und Slot Gap stehen jetzt ABSOLUT in mm (Phi): Overlap 0 bis
+    50 mm, Spalt 3 bis 30 mm (Studienfenster, GRENZEN DER SUCHE). Vorher
+    Anteil der eigenen Sehne. Alte Laeufe (z. B. Mini-Studie 13.11.) lassen
+    sich damit nicht fortsetzen - das Werkzeug meldet das klar.
+  - Der Schlitz muss sich verengen: Eintritt mindestens 1,1 x Austritt
+    (Feld "Schlitz verengt sich mind."). Sonst kein echter Schlitz.
+  - Mindestspalt bleibt 3 mm (Fertigung) - das Netz passt sich an.
+  - Winkelwahl nach Phi: Feld "Ziel-Abtrieb" unter ANSTELLWINKEL-SWEEP.
+    Leer = wie bisher der hoechste Abtrieb zaehlt. Mit Ziel: kleinster
+    Widerstand unter den Winkeln, die das Ziel erreichen (zwischen den
+    Winkeln interpoliert, 1,5 Grad Abstand zur Abloesung, unruhige Winkel
+    zaehlen nicht). Dazu Zielgroesse widerstand + minimieren waehlen.
+  - Je Kandidat neu: AOA_results.csv (candidate_id, aoa_deg, C_D, C_L,
+    status) neben sweep.csv.
+  - Drehung beim Sweep: rein um die Nase des Hauptelements (sweep_hoehe =
+    nase, Entscheidung 15.11.).
+
+Neu am 14.11.2026 - Anstellwinkel-Sweep (Vorgabe Phi):
+  - Jede Variante (Kandidat) wird bei mehreren Winkeln gerechnet, alle in
+    EINER Star-CCM+-Rechnung, je Winkel eine eigene Region. Bewertet wird
+    der Winkel mit dem hoechsten Abtrieb; alle Winkel stehen in sweep.csv.
+  - Einstellen: Studienfenster, Feld ANSTELLWINKEL-SWEEP, z.B.
+    -2 -1 -0.5 0 0.5 1 2   (0 muss dabei sein; leer = kein Sweep).
+  - Gedreht wird in Star-CCM+ der ganze Fluegel um die Nase des
+    Hauptelements, + = mehr Abtrieb. Der tiefste Punkt steht bei jedem
+    Winkel wieder auf 45 mm.
+  - Die Basis-Sim braucht je Winkel ausser 0 eine Kette wie AOA_1
+    (AOA_1, AOA_2, ...: Transform, Subtract, Vernetzung, Region Fluid_AOA_k,
+    Reports Cl/Cd/Cp Min_AOA_k). Netz2 hat bisher nur AOA_1 - und die mit
+    den alten Netzeinstellungen. Wie die weiteren Ketten entstehen, wird mit
+    Phi geklaert.
+  - Phis Ziel (Widerstand minimieren bei Mindest-Abtrieb): Zielgroesse
+    widerstand, Richtung minimieren, harte Grenze  abtrieb >= ZIEL_CL.
+  - Erster Test: 02_Makro_Star-CCM+\Sweep_testen.bat (0 und +2 Grad).
+
+Neu am 13.11.2026:
+  - Abloesung: Das Makro misst "rueckstroemung" = Anteil der Profiloberflaeche,
+    an dem die Luft an der Wand rueckwaerts stroemt. Als harte Grenze in der
+    Studie: --nebenbedingung "rueckstroemung < ..." (Grenze nach Testlauf).
+  - Stroemung, die nicht zur Ruhe kommt (Cl/Cd schwanken > 5 %), ist kein
+    Fehlschlag mehr: Mittelwerte zaehlen, der Entwurf steht aber hinter allen
+    ruhigen (automatische Nebenbedingung cl_streuung/cd_streuung < 0.05).
+  - Mehrere Lizenz-Schluessel: %USERPROFILE%\FSE_Testlauf\lizenz_podkey.txt,
+    je Zeile ein Schluessel, dahinter optional wie viele Rechnungen er gleichzeitig
+    tragen darf. gleichzeitig: auto = so viele wie Plaetze (und Kerne reichen).
+    Die Schluessel stehen NIE in SharePoint.
+  - Ablage: fertige Kandidaten werden nach 03_Simulation\03_Studien\JJJJ-MM-TT_Name
+    kopiert (Bilder, Log, STEP - keine .sim); lokal bleiben nur wenige KB je
+    Kandidat. Schritt5_Mini-Studie_starten.bat richtet das ein.
+  - Mini-Studie 13.11. ausgewertet und nachgebessert:
+    * Der Abgleich hat 3 von 24 Kandidaten faelschlich verworfen ("Sollkontur
+      fehlt im CAD") - die STEP war richtig, der Schnitt beim Nachmessen nicht.
+    * Gleiches Erbgut (die Elite) wird nicht mehr neu gerechnet, das Ergebnis
+      wird uebernommen (uebernommen_von in ERGEBNIS.txt). Spart ca. 20 %.
+    * Bestenliste und Bericht zeigen nur Abtrieb, Widerstand, L/D,
+      Rueckstroemung, Cp min und Laenge.
+  - Flaps sitzen jetzt mit der Nase UEBER der Hinterkante des Vorgaengers
+    (Druckseite), Slats mit der Hinterkante UNTER der Nase des Hauptelements.
+    Bis 13.11. war die automatische Seitenwahl vertauscht - in der Mini-Studie
+    lag der dritte Flap oft unter dem zweiten. Studien davor nicht mischen.
+  - Bilder je Szene: _nah (3840x2160) und _nachlauf (3840x1280), auch wenn
+    ein Fall nach der Rechnung scheitert.
+
+12.11.2026: Bauraum 580 mm; vorderster Punkt des Hauptelements auf (0,0,0),
+Hoehe je Kandidat ueber nase_ueber_strasse_mm; Makro fuer die leere Basis
+2D_Sim_Basis_ML_leer.sim (99_Arbeitsstaende\2D_Sim).
+
+Wichtigste Befehle (im Werkzeugordner):
+  python -m fse_aero.cli studie                 Studienfenster
+  python -m fse_aero.cli starccm <ordner>       ein Kandidat durch Star-CCM+
+  python -m fse_aero.cli sweep <ordner> --winkel 0 2   Sweep nachtraeglich eintragen
+  python -m fse_aero.cli sweep <ordner> --auswerten    nach der Rechnung auswerten
+  python tools\pruefe_alles.py                  alle Selbstpruefungen
+
+Alles Weitere: README.md im Werkzeug und 04_Testlauf_ML.
+Neuer Stand des Werkzeugs = neues Zip mit Datum im Namen hier ablegen,
+das alte nach _alt.

@@ -1,0 +1,95 @@
+# FSE Aero - Profiluebersicht
+# Generation 3, Kandidat 4
+# erzeugt 2026-11-13T07:17:22
+
+  Hauptelement
+    Sehnenlaenge          216 mm
+    Anstellwinkel           4 Grad
+    groesste Dicke         23 mm     bei  29 % der Sehne     (10.8 %)
+    groesste Woelbung       9 mm     nach unten           (4.2 %)
+    Hinterkantendicke       0 mm                            (0.0 %)
+
+  Flap 1
+    Sehnenlaenge          128 mm
+    Anstellwinkel          14 Grad
+    groesste Dicke         12 mm     bei  29 % der Sehne     (9.5 %)
+    groesste Woelbung       5 mm     nach unten           (3.8 %)
+    Hinterkantendicke       1 mm                            (1.1 %)
+    Sehne vom Main         59 %
+    Nase versetzt um      221 mm nach hinten, 18 mm nach oben
+
+  Flap 2
+    Sehnenlaenge          129 mm
+    Anstellwinkel           9 Grad
+    groesste Dicke         12 mm     bei  26 % der Sehne     (9.6 %)
+    groesste Woelbung       6 mm     nach unten           (4.5 %)
+    Hinterkantendicke       0 mm                            (0.0 %)
+    Sehne vom Main         60 %
+    Nase versetzt um      363 mm nach hinten, 54 mm nach oben
+
+    Spalte
+      zwischen 1 und 2   6.5 mm
+      zwischen 2 und 3   17.5 mm
+
+    Punkte im Profil      198   (kosinus verteilt)
+    Nase liegt im Ursprung, alle Masse beziehen sich darauf. In der
+    STEP liegt der vorderste Punkt des Hauptelements genau auf (0, 0, 0).
+    Alles in der Ebene - keine Spannweite, das Profil bleibt 2D.
+    Fuer die Simulation steht der tiefste Punkt des Fluegels 45 mm
+    ueber der Strasse. Die STEP behaelt die Nase im Ursprung; das
+    Makro schiebt das Profil in Star-CCM+ nach oben, die Nase steht dann 61.2 mm
+    ueber der Strasse.
+
+
+# --------------------------------------------------------------------
+# Ab hier die genauen Werte. Hieraus lesen das CAD-Makro und der
+# Abgleich - Laengen in Millimetern, Winkel in Grad.
+# --------------------------------------------------------------------
+
+generation = 3
+kandidat = 4
+anzahl_elemente = 3
+hauptelement = 1
+sehne_hauptelement_mm = 216.3027
+gesamtsehne_mm = 489.6486
+bodenabstand_mm = 45.0000
+nase_ueber_strasse_mm = 61.1800
+
+element_1_datei = profil_1.txt
+element_1_name = Hauptelement
+element_1_sehne_mm = 216.3027
+element_1_sehne_prozent_vom_main = 100.0000
+element_1_drehung_grad = 3.8015
+element_1_winkel_grad = 3.8015
+element_1_versatz_x_mm = 0.0000
+element_1_versatz_y_mm = 0.0000
+element_1_dicke_prozent = 10.8434
+element_1_woelbung_prozent = -4.1923
+element_1_hinterkante_prozent = 0.0000
+
+element_2_datei = profil_2.txt
+element_2_name = Flap 1
+element_2_sehne_mm = 128.4798
+element_2_sehne_prozent_vom_main = 59.3982
+element_2_drehung_grad = 14.3516
+element_2_winkel_grad = 14.3516
+element_2_versatz_x_mm = 221.0351
+element_2_versatz_y_mm = 18.3283
+element_2_dicke_prozent = 9.5372
+element_2_woelbung_prozent = -3.7731
+element_2_hinterkante_prozent = 1.1015
+
+element_3_datei = profil_3.txt
+element_3_name = Flap 2
+element_3_sehne_mm = 128.8364
+element_3_sehne_prozent_vom_main = 59.5630
+element_3_drehung_grad = 9.3365
+element_3_winkel_grad = 9.3365
+element_3_versatz_x_mm = 362.5189
+element_3_versatz_y_mm = 54.1731
+element_3_dicke_prozent = 9.6261
+element_3_woelbung_prozent = -4.5392
+element_3_hinterkante_prozent = 0.0000
+
+spalt_1_2_mm = 6.5159
+spalt_2_3_mm = 17.4774

@@ -1,0 +1,165 @@
+# ---------------------------------------------------------------------------
+# Konfiguration FSE Aero - Stufe 1 (Profil-DNA)
+#
+# Diese Datei ist die einzige Stelle, an der du etwas aenderst.
+# Nach jeder Aenderung das Programm erneut ausfuehren, z.B.:
+#     python -m fse_aero.cli alles
+# ---------------------------------------------------------------------------
+
+pfade:
+  # Ordner mit den Profil-Rohdaten (.dat-Dateien aus der UIUC-Datenbank)
+  rohdaten: data/raw
+  # Hier legt das Programm den aufbereiteten Datensatz ab
+  datensatz: data/processed/dataset.npz
+  # Hier landet das gelernte Modell (die Profil-DNA)
+  modell: data/processed/profil_dna.npz
+  # Ordner fuer Diagramme und erzeugte Profile
+  ausgabe: outputs
+
+aufbereitung:
+  # Anzahl Stuetzstellen je Profilseite. Mehr = genauere Kontur, groessere
+  # Datenmatrix. 100 ist ein guter Kompromiss; unter 60 wird die Nase ungenau.
+  stuetzstellen: 100
+
+  # Profile ausserhalb dieser Dickenbereiche werden aussortiert (Anteil der
+  # Sehnenlaenge). 0.004 = 0,4 % filtert Messfehler und leere Dateien heraus,
+  # 0.45 = 45 % filtert Nicht-Profile wie Rotorquerschnitte heraus.
+  min_dicke: 0.004
+  max_dicke: 0.45
+
+parametrisierung:
+  # Anzahl der Parameter je Profil - das Herzstueck.
+  # Wenige Parameter = kleiner Suchraum fuer die spaetere Optimierung,
+  # aber ungenauere Profile. Der Befehl "lernen" sagt dir, wie viele
+  # Parameter fuer 99 / 99,5 / 99,9 % Genauigkeit noetig sind.
+  anzahl_parameter: 12   # gelernte Formparameter; Parameter 13 ist die Hinterkantendicke
+
+  # Die Wertebereiche der Parameter werden aus der Datenbank abgeleitet.
+  # 2.0 bedeutet: die extremsten 2 % oben und unten werden ignoriert,
+  # damit einzelne Ausreisserprofile den Suchraum nicht unnoetig aufblaehen.
+  grenzen_perzentil: 2.0
+
+  # Parameter 13: groesste einstellbare Hinterkantendicke (Anteil der Sehne).
+  # 0.03 = 3 % der Sehne, bei 300 mm Profiltiefe also 9 mm.
+  # Das ist bewusst eine Fertigungsvorgabe (was das CFK-Laminat an der
+  # Hinterkante mindestens braucht) und keine Eigenschaft der Datenbank.
+  hinterkante_max: 0.03
+
+bauraum:
+  # Zulaessiger Bauraum des Fluegels, alle Angaben in Millimetern.
+  # Vorgabe Aero, November 2026. Hoehen gemessen ueber der Strasse.
+  # Laenge: Regelwerk 700 mm vor dem Vorderreifen, davon 75 mm Abstand zum
+  # Reifen (T 2.1.3) = 625 mm. Gerechnet wird mit 580 mm (Entscheidung Marco,
+  # 18.11.2026 mittags): T 2.1.3 wird nur bei Geradeausstellung gemessen
+  # ("with steering system straight ahead"), Lenkeinschlag braucht keine
+  # Regelreserve. Die 45 mm Reserve decken Endplatten-Ueberstand, 3D-Form
+  # und Einbautoleranz. Die 2D-Studie gilt fuer den MITTLEREN Bereich des
+  # Fluegels zwischen den Reifen. 580 gilt fuer die PROFILE (2D-Studie).
+  #
+  #   tiefe_mm         groesste Laenge des ganzen Fluegels, von der vordersten
+  #                    bis zur hintersten Stelle (Slat eingeschlossen)
+  #   bodenabstand_mm  Mindesthoehe: tiefer darf kein Punkt des Fluegels liegen
+  #   oberkante_mm     hoechstens so hoch darf der Fluegel reichen
+  #
+  # Kandidaten, die nicht hineinpassen, sortiert die Studie vor der
+  # Simulation aus (kostet keine Star-CCM+-Rechnung).
+  tiefe_mm: 580
+  bodenabstand_mm: 30
+  oberkante_mm: 350
+
+simulation:
+  # Abstand vom tiefsten Punkt des Fluegels zur Strasse, in Millimetern.
+  # Die STEP behaelt die Nase des Hauptelements im Ursprung (0, 0, 0). Das
+  # Werkzeug rechnet je Kandidat aus, wie hoch die Nase dann stehen muss
+  # (nase_ueber_strasse_mm in der Uebersicht), und das Makro schiebt das
+  # Profil in Star-CCM+ genau so weit nach oben (Strasse bei y = 0).
+  # Nie unter bauraum.bodenabstand_mm (30 mm, Mindesthoehe).
+  # 45 = 30 Mindesthoehe + 15 mm Sicherheit fuer Nicken, Wanken, Sturz,
+  # Reifeneinfederung und Durchbiegung - eine Schaetzung, bis die
+  # Federwegsmessung echte Zahlen liefert. Nach oben bleiben dem Fluegel
+  # bauraum.oberkante_mm minus diesen Wert (350 - 45 = 305 mm).
+  bodenabstand_mm: 45
+
+  # Vorbelegung der Zielgroesse im Studienfenster. Tauschkurs 0,46 aus der
+  # Rundenzeitsimulation: ein Newton Widerstand ist so viel wert wie
+  # 0,46 Newton Abtrieb. Vom Team bestaetigt (Oktober 2026).
+  zielgroesse: "abtrieb - 0.46 * widerstand"
+
+  # Anstellwinkel-Sweep (Phi, 13./14.11.2026): jeden Kandidaten zusaetzlich
+  # bei diesen Winkeln rechnen - alle in EINER Star-CCM+-Rechnung, je Winkel
+  # eine Region (Ketten AOA_1, AOA_2, ... der Basis-Sim). Gedreht wird der
+  # ganze Fluegel um die Nase des Hauptelements, + = mehr Abtrieb; 0 muss
+  # dabei sein. Bewertet wird der Winkel mit dem hoechsten Abtrieb.
+  # Leer = kein Sweep. Vorbelegung fuers Studienfenster, z. B.
+  # [-2, -1, -0.5, 0, 0.5, 1, 2]
+  sweep_winkel: []
+
+starccm:
+  # Wie Star-CCM+ fuer jeden Kandidaten gestartet wird (Wer bewertet:
+  # Star-CCM+). Pfade mit / schreiben, auch unter Windows.
+  #
+  # programm: voller Pfad zu starccm+ im Ordner star/bin der Installation,
+  #   z. B. "C:/Program Files/Siemens/<Version>/STAR-CCM+<Version>/star/bin/starccm+.bat"
+  #   (genauer Pfad: im Explorer nach starccm+ suchen). "starccm+" allein
+  #   reicht nur, wenn das Programm im Suchpfad liegt.
+  programm: "C:/Program Files/Siemens/21.04.007/STAR-CCM+21.04.007/star/bin/starccm+.bat"
+  simdatei: D:/fse-sim/basis.sim     # die Basis-Simulation aus der Anleitung - ANPASSEN
+  makro: tools/makros/FseFall.java   # relativ zum Projektordner
+  kerne: 6                # Prozessorkerne je Rechnung
+  gleichzeitig: auto      # so viele Kandidaten rechnen parallel (je eine Lizenz,
+                          # je `kerne` Kerne). auto = so viele, wie lizenz_datei
+                          # Plaetze hat (ohne Datei 1). HPC z. B. 12 mit kerne: 20
+  # Power-on-Demand-Schluessel: Textdatei NUR auf diesem Rechner (nie SharePoint),
+  # je Zeile ein Schluessel, dahinter optional wie viele Rechnungen er
+  # gleichzeitig tragen darf ("SCHLUESSEL 4"). Leer = Lizenz wie in zusatz.
+  lizenz_datei: ""
+  lizenzserver: 1999@flex.cd-adapco.com
+  zusatz: []              # weitere Argumente, z. B. ["-mesa"] fuer Bilder ohne Grafikkarte
+  zeitlimit_min: 120      # haengt eine Rechnung laenger, wird sie beendet
+  sim_speichern: false    # fall.sim je Kandidat aufheben - nur zur Fehlersuche, gross!
+  # Wo gerechnet wird (seit 20.11.2026): lokal = auf diesem Rechner,
+  # hpc = auf dem HPC der Uni (Abschnitt hpc: unten, einrichten mit
+  # tools/hpc_einrichten.py). Bei hpc gelten programm und kerne von oben nicht.
+  ausfuehrung: lokal
+
+hpc:
+  # Nur fuer starccm: ausfuehrung: hpc. Das Werkzeug bleibt auf diesem Rechner,
+  # nur Star-CCM+ rechnet auf dem HPC: Kandidatenordner per scp hin, sbatch,
+  # warten, Ergebnisse (ohne .sim) zurueck, Ordner auf dem HPC loeschen.
+  # Anmeldung nur per SSH-Schluessel - nie ein Passwort hier eintragen.
+  # Der Lizenzschluessel kommt aus starccm: lizenz_datei, nicht von hier.
+  rechner: 192.168.5.15   # masternode (nur im Uni-Netz / VPN erreichbar)
+  benutzer: ""            # Anmeldename auf dem HPC (traegt hpc_einrichten.py ein)
+  programm: ""            # starccm+ auf dem HPC (sucht hpc_einrichten.py)
+  ordner: fse_ml          # Arbeitsordner im Home auf dem HPC
+  kerne: 32               # je Rechnung (Lizenz begrenzt nur die Zahl gleichzeitiger Rechnungen)
+  kerne_gesamt: 160       # alle Rechnungen zusammen (HPC: 2 x 96; Rest fuer andere)
+  partition: ""           # leer = Standard
+  mpi: openmpi            # wie in Phis Jobskript
+  batchsystem: slurm      # starccm+ -batchsystem slurm (leer = weglassen)
+  start: slurm            # slurm = sbatch; direkt = ohne Slurm per ssh auf dem HPC
+                          # (23.11.2026: Slurm aus, kein Betreuer) - wartet, bis Kerne frei sind
+  knoten: ""              # nur ohne Slurm: Rechenknoten (z. B. node01); leer = Anmelderechner
+  zusatz: []              # z. B. ["-mesa"], falls auf dem HPC keine Bilder entstehen
+  abfrage_s: 20           # so oft fragt das Werkzeug nach dem Stand des Jobs
+
+ansicht:
+  # Vorgaben fuer die beiden Fenster (ansehen und studie).
+  anzahl_elemente: 3      # 1 bis 8
+  abtriebsrichtung: true  # Frontfluegel erzeugt Abtrieb, Profile umgedreht
+  thema: dunkel           # dunkel oder hell - gilt fuer beide Fenster
+
+auswertung:
+  # Diese Profile werden im Rekonstruktionsdiagramm gezeigt. Namen so
+  # schreiben, wie die Datei heisst (ohne .dat).
+  vergleichsprofile:
+    - naca2412      # klassisches Standardprofil
+    - s1223         # Selig-Hochauftriebsprofil, im Formula Student verbreitet
+    - e423          # Eppler-Hochauftriebsprofil
+    - n63412        # NACA-6er-Serie, laminar
+
+  # Anzahl der zufaellig erzeugten Profile im Diagramm 05
+  anzahl_erzeugte: 9
+
+  # Feste Zufallszahl, damit Ergebnisse wiederholbar sind
+  zufallszahl: 0

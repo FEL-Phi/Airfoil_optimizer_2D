@@ -1,0 +1,631 @@
+' ===========================================================================
+'  FSE Aero - SolidWorks-Makro
+'
+'  Baut aus den Uebergabedateien des Python-Programms den Fluegel auf und
+'  schreibt ihn als STEP wieder heraus. Damit schliesst sich die Kette:
+'
+'      Python  ->  profil.txt + Uebersicht  ->  DIESES MAKRO
+'                                          ->  geometrie.step  ->  Sim
+'
+'  Alles bleibt in der Ebene. Es wird nichts ausgetragen und kein Koerper
+'  gebaut - gerechnet wird zweidimensional, also entsteht aus jeder
+'  Profilkontur eine ebene Flaeche und sonst nichts.
+'
+'  Zwei Betriebsarten, zwei Startpunkte:
+'
+'      NeuAufbauen      Legt ein neues Teil an und baut den Fluegel von Grund
+'                       auf. Braucht kein vorbereitetes Modell - damit laeuft
+'                       die Kette sofort. Was das Teil sonst noch haette
+'                       (Endscheiben, Anbindung, Verrundungen), fehlt dabei.
+'
+'      Aktualisieren    Oeffnet ein vorhandenes, vorbereitetes Teil und
+'                       tauscht nur die Profilkurven aus. Alles andere am
+'                       Modell bleibt stehen. Das ist die Betriebsart fuer
+'                       den Dauerbetrieb; wie das Teil dafuer vorbereitet
+'                       wird, steht in LIESMICH_MAKRO.txt.
+'
+'  Woher das Makro weiss, welchen Ordner es bearbeiten soll:
+'
+'      1. Umgebungsvariable FSE_ORDNER          (so ruft cad.sh es auf)
+'      2. Datei auftrag.txt neben dem Makro     (eine Zeile, der Pfad)
+'      3. Ordnerauswahl von Hand                (zum Ausprobieren)
+'
+'  WICHTIG - zwei Fallen, in die hier jeder einmal tritt:
+'
+'      Einheiten.  Die SolidWorks-Schnittstelle rechnet in METERN, die
+'                  Uebergabedateien in Millimetern. Jede Koordinate wird
+'                  deshalb mit MM multipliziert. Fehlt das, entsteht ein
+'                  Fluegel von 300 Metern Sehne, und SolidWorks meldet nicht
+'                  einmal einen Fehler.
+'
+'      Reihenfolge. Erst skalieren, dann drehen, dann versetzen. Andersherum
+'                  werden die Spalte mitskaliert - der Fluegel sieht richtig
+'                  aus, die Slot Gaps sind es nicht. Dieses Makro rechnet
+'                  die Koordinaten deshalb komplett selbst aus, bevor es
+'                  irgendetwas zeichnet.
+'
+'  Das Makro schreibt ein Protokoll in makro_log.txt im Kandidatenordner.
+'  Geht etwas schief, steht dort, bei welchem Schritt.
+'
+'  Gegengeprueft wird das Ergebnis nicht hier, sondern hinterher in Python:
+'      python -m fse_aero.cli abgleich <Kandidatenordner>
+'  Der misst die entstandene STEP gegen die Punktdateien nach.
+' ===========================================================================
+
+Option Explicit
+
+' Millimeter -> Meter. Siehe oben.
+Const MM As Double = 0.001
+
+' Namensstamm der Skizzen. Die Betriebsart "Aktualisieren" sucht danach.
+Const SKIZZENSTAMM As String = "FSE_Profil_"
+
+Dim swApp As Object
+Dim protokollPfad As String
+
+
+' ---------------------------------------------------------------------------
+'  Einstiegspunkte
+' ---------------------------------------------------------------------------
+
+Sub main()
+    ' Voreinstellung: von Grund auf neu. Wer das vorbereitete Modell nutzen
+    ' will, startet stattdessen Aktualisieren.
+    NeuAufbauen
+End Sub
+
+
+Sub NeuAufbauen()
+    Dim ordner As String
+    Dim teil As Object
+    Dim anzahl As Integer
+    Dim i As Integer
+
+    Set swApp = Application.SldWorks
+    ordner = OrdnerFinden()
+    If ordner = "" Then Exit Sub
+    protokollPfad = ordner & "\makro_log.txt"
+    Protokoll "--- NeuAufbauen  " & Now
+    Protokoll "Ordner: " & ordner
+
+    Set teil = NeuesTeil()
+    If teil Is Nothing Then
+        Protokoll "FEHLER: es liess sich kein neues Teil anlegen"
+        Exit Sub
+    End If
+
+    anzahl = CInt(WertAus(ordner, "anzahl_elemente", "0"))
+    If anzahl < 1 Then
+        Protokoll "FEHLER: anzahl_elemente fehlt oder ist null"
+        Exit Sub
+    End If
+    Protokoll "Elemente: " & anzahl
+
+    For i = 1 To anzahl
+        If Not ElementZeichnen(teil, ordner, i, True) Then
+            Protokoll "FEHLER: Element " & i & " liess sich nicht aufbauen"
+            Exit Sub
+        End If
+    Next i
+
+    teil.ViewZoomtofit2
+    If StepSchreiben(teil, ordner & "\geometrie.step") Then
+        Protokoll "FERTIG: geometrie.step geschrieben"
+    Else
+        Protokoll "FEHLER: geometrie.step liess sich nicht schreiben"
+    End If
+End Sub
+
+
+Sub Aktualisieren()
+    Dim ordner As String
+    Dim teil As Object
+    Dim vorlage As String
+    Dim anzahl As Integer
+    Dim i As Integer
+    Dim fehler As Long, warnung As Long
+
+    Set swApp = Application.SldWorks
+    ordner = OrdnerFinden()
+    If ordner = "" Then Exit Sub
+    protokollPfad = ordner & "\makro_log.txt"
+    Protokoll "--- Aktualisieren  " & Now
+    Protokoll "Ordner: " & ordner
+
+    ' Welches Teil aktualisiert werden soll, steht entweder in der
+    ' Uebergabedatei oder in der Umgebung. So kann jeder Lauf ein eigenes
+    ' Grundmodell benutzen, ohne dass das Makro angefasst werden muss.
+    vorlage = WertAus(ordner, "cad_vorlage", Environ("FSE_VORLAGE"))
+    If vorlage = "" Then
+        Protokoll "FEHLER: kein Grundmodell angegeben (cad_vorlage oder FSE_VORLAGE)"
+        Exit Sub
+    End If
+    Protokoll "Grundmodell: " & vorlage
+
+    Set teil = swApp.OpenDoc6(vorlage, 1, 0, "", fehler, warnung)
+    If teil Is Nothing Then
+        Protokoll "FEHLER: Grundmodell liess sich nicht oeffnen, Code " & fehler
+        Exit Sub
+    End If
+    swApp.ActivateDoc3 teil.GetTitle, False, 0, fehler
+
+    anzahl = CInt(WertAus(ordner, "anzahl_elemente", "0"))
+    For i = 1 To anzahl
+        If Not ElementZeichnen(teil, ordner, i, False) Then
+            Protokoll "FEHLER: Element " & i & " liess sich nicht austauschen"
+            Exit Sub
+        End If
+    Next i
+
+    ' Erzwungener Neuaufbau des ganzen Baums. Ohne das "True" baut
+    ' SolidWorks nur neu, was es fuer geaendert haelt - und uebersieht
+    ' gelegentlich genau die Flaeche, auf die es ankommt.
+    If Not teil.ForceRebuild3(False) Then
+        Protokoll "WARNUNG: der Neuaufbau meldete einen Fehler"
+    End If
+
+    If StepSchreiben(teil, ordner & "\geometrie.step") Then
+        Protokoll "FERTIG: geometrie.step geschrieben"
+    Else
+        Protokoll "FEHLER: geometrie.step liess sich nicht schreiben"
+    End If
+
+    ' Das Grundmodell bleibt unveraendert - sonst waere nach dem ersten
+    ' Kandidaten nicht mehr das Grundmodell da, sondern Kandidat 1.
+    swApp.QuitDoc teil.GetTitle
+End Sub
+
+
+' ---------------------------------------------------------------------------
+'  Ein Element zeichnen
+' ---------------------------------------------------------------------------
+
+Function ElementZeichnen(teil As Object, ordner As String, nummer As Integer, _
+                         neu As Boolean) As Boolean
+    Dim datei As String
+    Dim sehne As Double, drehung As Double
+    Dim versatzX As Double, versatzY As Double
+    Dim roh() As Double
+    Dim punkte() As Double
+    Dim anzahl As Long
+    Dim i As Long
+    Dim c As Double, s As Double
+    Dim x As Double, y As Double
+    Dim j As Long
+    Dim skizze As String
+
+    ElementZeichnen = False
+
+    ' Bei einem einzelnen Element heisst die Datei schlicht profil.txt, bei
+    ' mehreren profil_1.txt und so weiter. Was gilt, steht in der Uebersicht.
+    datei = ordner & "\" & WertAus(ordner, "element_" & nummer & "_datei", _
+                                   "profil.txt")
+    sehne = ZahlAus(ordner, "element_" & nummer & "_sehne_mm", 0#)
+    ' Die reine Drehung, nicht den Anstellwinkel. Beim Abtriebsfluegel sind
+    ' beide gleich, beim Auftriebsfluegel haben sie entgegengesetztes
+    ' Vorzeichen - wer den Anstellwinkel nimmt, baut irgendwann spiegelbildlich.
+    drehung = ZahlAus(ordner, "element_" & nummer & "_drehung_grad", _
+                      ZahlAus(ordner, "element_" & nummer & "_winkel_grad", 0#))
+    versatzX = ZahlAus(ordner, "element_" & nummer & "_versatz_x_mm", 0#)
+    versatzY = ZahlAus(ordner, "element_" & nummer & "_versatz_y_mm", 0#)
+
+    If sehne <= 0# Then
+        Protokoll "  Element " & nummer & ": Sehne fehlt oder ist null"
+        Exit Function
+    End If
+
+    anzahl = PunkteLesen(datei, roh)
+    If anzahl < 10 Then
+        Protokoll "  Element " & nummer & ": " & datei & " unbrauchbar"
+        Exit Function
+    End If
+    Protokoll "  Element " & nummer & ": " & anzahl & " Punkte, Sehne " & _
+              Format(sehne, "0.00") & " mm, Drehung " & Format(drehung, "0.00") & _
+              " Grad, Versatz " & Format(versatzX, "0.00") & " / " & _
+              Format(versatzY, "0.00") & " mm"
+
+    ' Skalieren, drehen, versetzen - in dieser Reihenfolge und hier, nicht
+    ' im CAD. Die Spline bekommt fertige Koordinaten.
+    c = Cos(drehung * 3.14159265358979 / 180#)
+    s = Sin(drehung * 3.14159265358979 / 180#)
+
+    ' Ein Punkt mehr als gelesen: der erste wird am Ende wiederholt, damit
+    ' die Spline geschlossen ist. In der Datei steht er absichtlich nur
+    ' einmal - ein doppelter Punkt gaebe an der Nase einen Knick.
+    ReDim punkte(0 To (anzahl + 1) * 3 - 1)
+    For i = 0 To anzahl
+        j = i
+        If j = anzahl Then j = 0            ' Linienzug schliessen
+        x = roh(j * 2) * sehne
+        y = roh(j * 2 + 1) * sehne
+        punkte(i * 3) = (x * c - y * s + versatzX) * MM
+        punkte(i * 3 + 1) = (x * s + y * c + versatzY) * MM
+        punkte(i * 3 + 2) = 0#
+    Next i
+
+    skizze = SKIZZENSTAMM & nummer
+
+    If neu Then
+        If Not SkizzeNeu(teil, skizze, punkte) Then Exit Function
+        If Not FlaecheErzeugen(teil, skizze) Then Exit Function
+    Else
+        If Not SkizzeErsetzen(teil, skizze, punkte) Then Exit Function
+    End If
+
+    ElementZeichnen = True
+End Function
+
+
+Function SkizzeNeu(teil As Object, name As String, punkte() As Double) As Boolean
+    Dim ebene As Object
+    Dim letzte As Object
+
+    SkizzeNeu = False
+    Set ebene = ErsteEbene(teil)
+    If ebene Is Nothing Then
+        Protokoll "  FEHLER: keine Bezugsebene gefunden"
+        Exit Function
+    End If
+
+    teil.ClearSelection2 True
+    ebene.Select2 False, 0
+    teil.SketchManager.InsertSketch True
+
+    ' Die doppelten Klammern sind kein Tippfehler: VBA muss das Feld als
+    ' einen Wert uebergeben, nicht als Argumentliste.
+    If teil.SketchManager.CreateSpline((punkte)) Is Nothing Then
+        Protokoll "  FEHLER: die Spline liess sich nicht erzeugen"
+        teil.SketchManager.InsertSketch True
+        Exit Function
+    End If
+
+    teil.SketchManager.InsertSketch True
+    teil.ClearSelection2 True
+
+    ' Umbenennen, damit "Aktualisieren" die Skizze spaeter wiederfindet und
+    ' damit die Austragung sie beim Namen auswaehlen kann. Die soeben
+    ' geschlossene Skizze ist das zuletzt angelegte Merkmal.
+    Set letzte = teil.FeatureByPositionReverse(0)
+    If letzte Is Nothing Then
+        Protokoll "  FEHLER: die neue Skizze war nicht wiederzufinden"
+        Exit Function
+    End If
+    letzte.name = name
+
+    SkizzeNeu = True
+End Function
+
+
+Function SkizzeErsetzen(teil As Object, name As String, punkte() As Double) As Boolean
+    Dim skizzenFeature As Object
+    Dim skizze As Object
+    Dim segmente As Variant
+    Dim i As Long
+
+    SkizzeErsetzen = False
+
+    teil.ClearSelection2 True
+    If Not teil.Extension.SelectByID2(name, "SKETCH", 0, 0, 0, False, 0, Nothing, 0) Then
+        Protokoll "  FEHLER: Skizze '" & name & "' gibt es im Grundmodell nicht"
+        Exit Function
+    End If
+
+    teil.EditSketch
+    Set skizze = teil.SketchManager.ActiveSketch
+    If skizze Is Nothing Then
+        Protokoll "  FEHLER: Skizze '" & name & "' liess sich nicht oeffnen"
+        Exit Function
+    End If
+
+    ' Erst den alten Umriss heraus, dann den neuen hinein - beides INNERHALB
+    ' derselben Skizze. Die Austragung haengt an der Skizze, nicht an der
+    ' einzelnen Kurve; so bleibt der ganze Baum darunter stehen.
+    segmente = skizze.GetSketchSegments
+    If Not IsEmpty(segmente) Then
+        teil.ClearSelection2 True
+        For i = 0 To UBound(segmente)
+            segmente(i).Select4 True, Nothing
+        Next i
+        teil.EditDelete
+    End If
+
+    If teil.SketchManager.CreateSpline((punkte)) Is Nothing Then
+        Protokoll "  FEHLER: die neue Spline liess sich nicht erzeugen"
+        teil.SketchManager.InsertSketch True
+        Exit Function
+    End If
+
+    teil.SketchManager.InsertSketch True
+    teil.ClearSelection2 True
+    SkizzeErsetzen = True
+End Function
+
+
+Function FlaecheErzeugen(teil As Object, skizzenname As String) As Boolean
+    ' Aus der geschlossenen Kontur eine ebene Flaeche machen. Kein Koerper,
+    ' keine Austragung - die Rechnung ist zweidimensional, und eine ebene
+    ' Flaeche ist genau das, was der Vernetzer dafuer braucht.
+    '
+    ' Nebenbei ist das der einfachste Befehl der ganzen Schnittstelle: ein
+    ' Argument statt der dreiundzwanzig, die eine Austragung braucht. Damit
+    ' faellt auch die haeufigste Fehlerquelle weg.
+    Dim ergebnis As Object
+
+    FlaecheErzeugen = False
+
+    teil.ClearSelection2 True
+    If Not teil.Extension.SelectByID2(skizzenname, "SKETCH", 0, 0, 0, False, 0, Nothing, 0) Then
+        Protokoll "  FEHLER: Skizze '" & skizzenname & "' nicht gefunden"
+        Exit Function
+    End If
+
+    On Error Resume Next
+    Err.Clear
+    Set ergebnis = teil.FeatureManager.InsertPlanarRefSurface()
+    If Err.Number <> 0 Or ergebnis Is Nothing Then
+        On Error GoTo 0
+        Protokoll "  FEHLER: aus der Kontur liess sich keine ebene Flaeche " & _
+                  "machen. Ist der Linienzug wirklich geschlossen?"
+        Exit Function
+    End If
+    On Error GoTo 0
+
+    Protokoll "  ebene Flaeche erzeugt"
+    FlaecheErzeugen = True
+End Function
+
+
+Function ErsteEbene(teil As Object) As Object
+    ' Die vorderste Bezugsebene, ohne sie beim Namen zu nennen. Auf einer
+    ' deutschen Installation heisst sie "Vorne", auf einer englischen "Front
+    ' Plane" - ein Makro, das den Namen fest eintraegt, laeuft deshalb nur
+    ' auf dem Rechner, auf dem es geschrieben wurde.
+    Dim merkmal As Object
+
+    Set ErsteEbene = Nothing
+    Set merkmal = teil.FirstFeature
+    Do While Not merkmal Is Nothing
+        If merkmal.GetTypeName2 = "RefPlane" Then
+            Set ErsteEbene = merkmal
+            Exit Function
+        End If
+        Set merkmal = merkmal.GetNextFeature
+    Loop
+End Function
+
+
+Function NeuesTeil() As Object
+    Dim vorlage As String
+    ' 8 = swDefaultTemplatePart
+    vorlage = swApp.GetUserPreferenceStringValue(8)
+    If vorlage = "" Then
+        Set NeuesTeil = Nothing
+        Exit Function
+    End If
+    Set NeuesTeil = swApp.NewDocument(vorlage, 0, 0#, 0#)
+End Function
+
+
+Function StepSchreiben(teil As Object, pfad As String) As Boolean
+    Dim fehler As Long, warnung As Long
+    ' Die Fassung der STEP (AP203 oder AP214) haengt an den Optionen von
+    ' SolidWorks: Extras > Optionen > Exportieren > STEP. AP214 einstellen -
+    ' AP203 kennt keine Farben und keine Baugruppenstruktur.
+    StepSchreiben = teil.Extension.SaveAs(pfad, 0, 0, Nothing, fehler, warnung)
+    If Not StepSchreiben Then
+        Protokoll "  SaveAs meldete Fehlercode " & fehler & ", Warnung " & warnung
+    End If
+End Function
+
+
+' ---------------------------------------------------------------------------
+'  Dateien lesen
+' ---------------------------------------------------------------------------
+
+Function PunkteLesen(pfad As String, roh() As Double) As Long
+    ' Liest die Punktdatei: zwei Spalten x und y, durch Tabulator getrennt.
+    ' Eine dritte Spalte wuerde einfach ignoriert. Rueckgabe ist die Anzahl
+    ' der Punkte; die Koordinaten stehen paarweise in roh().
+    Dim f As Integer
+    Dim zeile As String
+    Dim teile() As String
+    Dim n As Long
+    Dim vorrat As Long
+    Dim spalte As Integer, gefunden As Integer
+    Dim werte(0 To 1) As Double
+
+    PunkteLesen = 0
+    If Dir(pfad) = "" Then Exit Function
+
+    vorrat = 1000
+    ReDim roh(0 To vorrat * 2 - 1)
+    n = 0
+
+    f = FreeFile
+    Open pfad For Input As #f
+    Do While Not EOF(f)
+        Line Input #f, zeile
+        zeile = Trim(zeile)
+        If Len(zeile) > 0 And Left(zeile, 1) <> "#" Then
+            teile = Split(Replace(zeile, vbTab, " "), " ")
+            gefunden = 0
+            For spalte = 0 To UBound(teile)
+                If Len(Trim(teile(spalte))) > 0 And gefunden < 2 Then
+                    werte(gefunden) = ZahlAusText(teile(spalte))
+                    gefunden = gefunden + 1
+                End If
+            Next spalte
+            If gefunden = 2 Then
+                If n >= vorrat Then
+                    vorrat = vorrat * 2
+                    ReDim Preserve roh(0 To vorrat * 2 - 1)
+                End If
+                roh(n * 2) = werte(0)
+                roh(n * 2 + 1) = werte(1)
+                n = n + 1
+            End If
+        End If
+    Loop
+    Close #f
+
+    PunkteLesen = n
+End Function
+
+
+Function UebersichtPfad(ordner As String) As String
+    ' Sucht die Uebersichtsdatei im Ordner.
+    '
+    ' Ihr Name wechselt von Generation zu Generation - gen_03_kandidat_07.txt
+    ' und so weiter -, deshalb wird nicht nach dem Namen gesucht, sondern
+    ' nach dem Inhalt: die eine Textdatei, die keine Punktliste ist und in
+    ' der die Zeile anzahl_elemente steht. Genau dieselbe Regel benutzt die
+    ' Python-Seite.
+    Dim name As String
+    Dim f As Integer
+    Dim zeile As String
+    Dim treffer As Boolean
+
+    UebersichtPfad = ""
+    name = Dir(ordner & "\*.txt")
+    Do While name <> ""
+        If LCase(Left(name, 6)) <> "profil" And LCase(name) <> "makro_log.txt" Then
+            treffer = False
+            f = FreeFile
+            Open ordner & "\" & name For Input As #f
+            Do While Not EOF(f)
+                Line Input #f, zeile
+                If InStr(zeile, "anzahl_elemente") > 0 Then
+                    treffer = True
+                    Exit Do
+                End If
+            Loop
+            Close #f
+            If treffer Then
+                UebersichtPfad = ordner & "\" & name
+                Exit Function
+            End If
+        End If
+        name = Dir
+    Loop
+End Function
+
+
+Function WertAus(ordner As String, schluessel As String, ersatz As String) As String
+    ' Sucht einen Schluessel in der Uebersichtsdatei. Bewusst so schlicht
+    ' wie moeglich: am ersten Gleichheitszeichen trennen, alles hinter '#'
+    ' ist Kommentar. Genau so liest die Gegenseite in Python die Datei auch.
+    Dim f As Integer
+    Dim zeile As String
+    Dim p As Long
+    Dim links As String
+    Dim pfad As String
+
+    WertAus = ersatz
+    pfad = UebersichtPfad(ordner)
+    If pfad = "" Then Exit Function
+
+    f = FreeFile
+    Open pfad For Input As #f
+    Do While Not EOF(f)
+        Line Input #f, zeile
+        p = InStr(zeile, "#")
+        If p > 0 Then zeile = Left(zeile, p - 1)
+        p = InStr(zeile, "=")
+        If p > 0 Then
+            links = Trim(Left(zeile, p - 1))
+            If links = schluessel Then
+                WertAus = Trim(Mid(zeile, p + 1))
+                Close #f
+                Exit Function
+            End If
+        End If
+    Loop
+    Close #f
+End Function
+
+
+Function ZahlAus(ordner As String, schluessel As String, ersatz As Double) As Double
+    Dim text As String
+    text = WertAus(ordner, schluessel, "")
+    If text = "" Then
+        ZahlAus = ersatz
+    Else
+        ZahlAus = ZahlAusText(text)
+    End If
+End Function
+
+
+Function ZahlAusText(text As String) As Double
+    ' Die Dateien schreiben Zahlen immer mit Punkt als Dezimaltrennzeichen.
+    ' Auf einer deutschen Windows-Installation erwartet CDbl ein Komma und
+    ' macht aus "0.5" sonst eine 5. Deshalb hier von Hand umgestellt.
+    Dim sauber As String
+    sauber = Trim(text)
+    If InStr(sauber, ".") > 0 Then
+        sauber = Replace(sauber, ".", Mid(CStr(1.5), 2, 1))
+    End If
+    On Error Resume Next
+    ZahlAusText = CDbl(sauber)
+    If Err.Number <> 0 Then ZahlAusText = 0#
+    On Error GoTo 0
+End Function
+
+
+' ---------------------------------------------------------------------------
+'  Kleinkram
+' ---------------------------------------------------------------------------
+
+Function OrdnerFinden() As String
+    Dim pfad As String
+    Dim f As Integer
+    Dim auftrag As String
+    Dim p As Long
+
+    ' 1. Umgebungsvariable - so ruft das Haken-Skript das Makro auf.
+    pfad = Environ("FSE_ORDNER")
+
+    ' 2. Auftragsdatei neben dem Makro.
+    If pfad = "" Then
+        auftrag = swApp.GetCurrentMacroPathFolder & "\auftrag.txt"
+        If Dir(auftrag) <> "" Then
+            f = FreeFile
+            Open auftrag For Input As #f
+            If Not EOF(f) Then Line Input #f, pfad
+            Close #f
+            pfad = Trim(pfad)
+        End If
+    End If
+
+    ' 3. Von Hand auswaehlen.
+    If pfad = "" Then
+        pfad = swApp.GetOpenFileName("Kandidatenordner: eine Datei darin auswaehlen", _
+                                     "", "Textdateien (*.txt)|*.txt|", 0, "", "")
+        If pfad <> "" Then
+            p = InStrRev(pfad, "\")
+            If p > 0 Then pfad = Left(pfad, p - 1)
+        End If
+    End If
+
+    If pfad <> "" Then
+        If Right(pfad, 1) = "\" Then pfad = Left(pfad, Len(pfad) - 1)
+    End If
+    If pfad = "" Then
+        MsgBox "Kein Kandidatenordner angegeben." & vbCrLf & vbCrLf & _
+               "Entweder FSE_ORDNER setzen, eine auftrag.txt neben das Makro " & _
+               "legen oder beim Start eine Datei aus dem Ordner auswaehlen."
+    End If
+    OrdnerFinden = pfad
+End Function
+
+
+Sub Protokoll(text As String)
+    Dim f As Integer
+    Debug.Print text
+    If protokollPfad = "" Then Exit Sub
+    On Error Resume Next
+    f = FreeFile
+    Open protokollPfad For Append As #f
+    Print #f, text
+    Close #f
+    On Error GoTo 0
+End Sub

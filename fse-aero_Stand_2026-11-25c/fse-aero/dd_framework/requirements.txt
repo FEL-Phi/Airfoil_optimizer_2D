@@ -1,0 +1,7 @@
+# Felsaris CAE-Optimierungsframework - direkte Imports der Python-Module
+# Mindestversionen dienen als kompatible Rahmenvorgabe, kein vollstaendiger Lockfile.
+# Python 3.11 oder 3.12 empfohlen; Installation auch ohne .venv moeglich.
+numpy>=1.26,<3
+scipy>=1.11,<2
+pymoo>=0.6.1,<0.7
+matplotlib>=3.8,<4

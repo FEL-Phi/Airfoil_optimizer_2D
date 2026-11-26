@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+
+# Phis Framework (dd_framework): Laufordner und eigene Projekte nicht einchecken
+dd_framework/02_Projekte/*/[0-9][0-9]-*_*/

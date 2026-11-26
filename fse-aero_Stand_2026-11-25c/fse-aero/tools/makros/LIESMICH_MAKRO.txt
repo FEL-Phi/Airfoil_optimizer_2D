@@ -1,0 +1,166 @@
+FSE Aero - das SolidWorks-Makro einrichten
+==========================================
+
+ACHTUNG (Stand 11.11.2026): Dieses Makro ist fuer CAD-Modelle gedacht,
+NICHT fuer die Optimierungsschleife mit Star-CCM+. Es dreht jedes Element
+um den Profilpunkt x = 0 und legt diesen Punkt des Hauptelements in den
+Ursprung. Die Studie legt dagegen den VORDERSTEN Punkt des angestellten
+Hauptelements auf (0, 0, 0) - je nach Winkel ein paar Zehntel Millimeter
+anders - und braucht den Fluegel als duennen Koerper von z = -10 bis
++60 mm. Beides macht der eingebaute Geometriebau (fse_aero/kern.py). Fuer
+Star-CCM+ und fuer die Studie also immer den eingebauten Geometriebau
+verwenden (python -m fse_aero.cli geometrie <Ordner>).
+Die Hoehe ueber der Strasse steckt nicht in der STEP: Das Star-CCM+-Makro
+stellt den Fluegel auf nase_ueber_strasse_mm aus der Uebersichtsdatei.
+
+FSE_Fluegel.swb ist ein VBA-Modul. Es kommt so in SolidWorks hinein:
+
+    Extras > Makro > Neu ...       Makro anlegen und speichern,
+                                   z.B. C:\fse\makros\FSE_Fluegel.swp
+    Im Editor: Datei > Datei importieren ...   FSE_Fluegel.swb auswaehlen
+    Speichern, Editor schliessen.
+
+Danach steht das Makro unter Extras > Makro > Ausfuehren bereit. Beim
+Ausfuehren fragt SolidWorks, welche Prozedur gestartet werden soll - dort
+NeuAufbauen oder Aktualisieren waehlen.
+
+
+Welche Betriebsart wofuer
+-------------------------
+
+NeuAufbauen
+    Legt ein leeres Teil an, zeichnet jedes Profil als geschlossene Spline,
+    macht daraus eine ebene Flaeche und speichert geometrie.step. Braucht
+    nichts weiter als die Uebergabedateien. Damit laeuft die Kette sofort -
+    gut zum Einfahren.
+
+    Es wird nichts ausgetragen. Gerechnet wird zweidimensional, also bleibt
+    das Profil eine Kontur in der Ebene - vom Skript bis in die Simulation.
+
+Aktualisieren
+    Oeffnet ein vorbereitetes Teil und tauscht darin nur die Profilkurven
+    aus. Der Rest des Modells bleibt unveraendert stehen. Das ist die
+    Betriebsart fuer den Dauerbetrieb.
+
+
+Das Grundmodell fuer "Aktualisieren" vorbereiten
+------------------------------------------------
+
+Einmalig, von Hand, und danach nie wieder:
+
+    1. Neues Teil anlegen.
+
+    2. Fuer jedes Fluegelelement eine Skizze auf der vorderen Ebene. Inhalt
+       ist egal - das Makro wirft ihn ohnehin weg und legt seinen eigenen
+       Umriss hinein. Ein grobes Rechteck genuegt.
+
+    3. Die Skizzen umbenennen in
+
+            FSE_Profil_1        das Hauptelement
+            FSE_Profil_2        das zweite Element
+            FSE_Profil_3        ...
+
+       Genau diese Namen sucht das Makro. Bei einem einzelnen Element
+       heisst die Punktdatei schlicht profil.txt, bei mehreren
+       profil_1.txt, profil_2.txt und so weiter.
+
+    4. Auf jede dieser Skizzen die ebene Flaeche setzen (Oberflaechen >
+       Ebene), dazu alles weitere, was das Modell haben soll.
+
+    5. Teil speichern. Der Pfad kommt in die Umgebungsvariable FSE_VORLAGE
+       oder als Zeile "cad_vorlage = C:\fse\fluegel_grundmodell.SLDPRT" in
+       die Uebersichtsdatei.
+
+Wichtig ist nur eines: Die Flaeche muss an der SKIZZE haengen, nicht an
+einer einzelnen Kurve darin. Das Makro loescht den Inhalt der Skizze und legt
+einen neuen Umriss hinein - die Skizze selbst bleibt dieselbe, und damit
+bleibt der ganze Baum darunter stehen. Wer einen einzelnen Konturzug
+ausgewaehlt hat, bekommt beim ersten Durchlauf einen haengenden Bezug.
+
+
+Woher das Makro den Ordner nimmt
+--------------------------------
+
+In dieser Reihenfolge:
+
+    1. Umgebungsvariable FSE_ORDNER     - so ruft haken/cad.sh es auf
+    2. auftrag.txt neben dem Makro      - eine Zeile, der Pfad
+    3. Auswahldialog                    - zum Ausprobieren von Hand
+
+Fuer den Handbetrieb einfach das Makro starten und im Dialog irgendeine
+Datei aus dem gewuenschten Kandidatenordner auswaehlen.
+
+Im Ordner liegen genau zwei Sorten Datei:
+
+    profil.txt              die Punkte, zwei Spalten x und y. Der Name
+                            bleibt immer gleich - haenge die Skizze einmal
+                            daran, und sie passt fuer jeden Kandidaten.
+
+                            Wer die Punkte ohne Makro hereinholen will,
+                            braucht "Einfuegen > Kurve > Kurve durch
+                            XYZ-Punkte", und der Dialog besteht auf drei
+                            Spalten. Dann exportieren mit --mit-z.
+
+    gen_03_kandidat_07.txt  die Uebersicht. Oben die Masse in ganzen
+                            Millimetern zum Anschauen, unten dieselben
+                            Werte genau. Der Name wechselt mit jeder
+                            Generation, deshalb sucht das Makro sie nicht
+                            am Namen, sondern am Inhalt.
+
+
+Was das Makro protokolliert
+---------------------------
+
+makro_log.txt im Kandidatenordner, eine Zeile je Schritt:
+
+    --- NeuAufbauen  16.09.2026 14:22:10
+    Ordner: C:\fse\laeufe\v1\gen_000\kandidat_03
+    Elemente: 3
+      Element 1: 199 Punkte, Sehne 279.08 mm, Drehung 0.00 Grad, Versatz 0.00 / 0.00 mm
+      ebene Flaeche erzeugt
+      Element 2: 199 Punkte, Sehne 223.27 mm, Drehung 22.40 Grad, Versatz 251.17 / 37.42 mm
+      ...
+    FERTIG: geometrie.step geschrieben
+
+Steht irgendwo eine FEHLER-Zeile, schickt mir bitte das Protokoll - dann
+passe ich den Aufruf an. Gegen ein echtes SolidWorks konnte ich das Makro
+nicht laufen lassen, deshalb protokolliert es jeden Schritt einzeln.
+
+
+Nach dem ersten Durchlauf
+-------------------------
+
+Nicht die Geometrie im CAD anschauen und fuer richtig befinden, sondern
+nachmessen lassen:
+
+    python -m fse_aero.cli abgleich C:\fse\laeufe\v1\gen_000\kandidat_03
+
+Das liest die entstandene geometrie.step, legt einen Schnitt hindurch und
+vergleicht ihn mit den Dateien, die hineingegangen sind. Ergebnis steht
+in abgleich.txt:
+
+    Element          Sehne soll  Sehne ist  Abweichung   Luecke
+    Hauptelement        279.08 mm  279.08 mm    0.034 mm  0.021 mm
+    ...
+    Spalte
+      1-2   soll   4.54 mm   ist   4.53 mm
+
+    BESTANDEN - groesste Abweichung 0.034 mm
+
+Der Blick auf die Spalte lohnt sich besonders. Stimmen Sehnen und Form,
+aber die Spalte sind alle um denselben Faktor daneben, dann wurde im Modell
+versetzt, bevor skaliert wurde - der einzige Fehler in dieser Kette, den man
+mit blossem Auge nicht sieht.
+
+
+Einheiten
+---------
+
+Die Schnittstelle von SolidWorks rechnet in Metern, die Uebergabedateien in
+Millimetern. Das Makro multipliziert jede Koordinate mit 0,001. Wer daran
+etwas aendert, bekommt einen Fluegel von 300 Metern Sehne - ohne Fehlermeldung.
+
+Ebenso: Die Punktdateien schreiben Zahlen mit Punkt als Dezimaltrennzeichen.
+Auf einer deutschen Windows-Installation erwartet VBA ein Komma und macht
+aus "0.5" sonst eine 5. Das Makro stellt deshalb selbst um - deswegen steht
+in ZahlAusText diese unscheinbare Zeile mit Mid(CStr(1.5), 2, 1).
